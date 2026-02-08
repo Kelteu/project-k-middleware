@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.VersioningProductsLocationsMapper">
+	<resultMap id="ProductLocationVersionResultMap" type="com.kp.mw.dtos.ProductLocationPriveVersionDTO">
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="currency" column="currency"/>
+        <result property="basePrice" column="base_price"/>
+    </resultMap>
+    
+    <select id="getProductLocationBasePriceVersionsById" resultMap="ProductLocationVersionResultMap">
+        SELECT username, creation_time, aisle, currency, base_price, quantity FROM versioning.products_locations
+        WHERE id = #{locationId}
+        AND base_price IS NOT NULL
+        ORDER BY creation_time
+    </select>
+
+</mapper>

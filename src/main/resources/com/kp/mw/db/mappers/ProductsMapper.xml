@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsMapper">
+	<resultMap id="ProductTitleResultMap" type="com.kp.mw.db.dbos.ProductTitleDBO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+    </resultMap>
+	<resultMap id="ProductResultMap" type="com.kp.mw.db.dbos.ProductDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="mass" column="mass"/>
+        <result property="normalizedMass" column="normalized_mass"/>
+        <result property="displayMassUnit" column="display_mass_unit"/>
+        <result property="length" column="length"/>
+        <result property="width" column="width"/>
+        <result property="height" column="height"/>
+        <result property="normalizedLength" column="normalized_length"/>
+        <result property="normalizedWidth" column="normalized_width"/>
+        <result property="normalizedHeight" column="normalized_height"/>
+        <result property="displayLenghtUnit" column="display_lenght_unit"/>
+        <result property="volume" column="volume"/>
+        <result property="normalizedVolume" column="normalized_volume"/>
+        <result property="displayVolumeUnit" column="display_volume_unit"/>       
+        <result property="category" column="category"/>
+        <result property="rating" column="rating"/>
+        <result property="nutritionFactsPerQuantity" column="nutrition_facts_per_quantity"/>
+        <result property="nutritionFactsUnit" column="nutrition_facts_unit"/>
+        <result property="link1" column="link1"/>
+        <result property="link2" column="link2"/>
+        <result property="link3" column="link3"/>
+        <result property="discontinued" column="discontinued"/>
+        <result property="action" column="action"/>
+        <result property="healthScore" column="health_score"/>
+        <result property="efficiencyScore" column="efficiency_score"/>
+        <result property="ecoScore" column="eco_score"/>
+        <result property="commitId" column="commit_id"/>
+        <result property="productionCost" column="production_cost"/>
+        <result property="video1" column="video1"/>
+        <result property="video2" column="video2"/>
+        <result property="video3" column="video3"/>
+    </resultMap>
+
+    <resultMap id="ProductVersioningResultMap" type="com.kp.mw.db.dbos.ProductVersioningDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="mass" column="mass"/>
+        <result property="normalizedMass" column="normalized_mass"/>
+        <result property="displayMassUnit" column="display_mass_unit"/>
+        <result property="length" column="length"/>
+        <result property="width" column="width"/>
+        <result property="height" column="height"/>
+        <result property="normalizedLength" column="normalized_length"/>
+        <result property="normalizedWidth" column="normalized_width"/>
+        <result property="normalizedHeight" column="normalized_height"/>
+        <result property="displayLenghtUnit" column="display_lenght_unit"/>
+        <result property="volume" column="volume"/>
+        <result property="normalizedVolume" column="normalized_volume"/>
+        <result property="displayVolumeUnit" column="display_volume_unit"/>       
+        <result property="category" column="category"/>
+        <result property="rating" column="rating"/>
+        <result property="nutritionFactsPerQuantity" column="nutrition_facts_per_quantity"/>
+        <result property="nutritionFactsUnit" column="nutrition_facts_unit"/>
+        <result property="link1" column="link1"/>
+        <result property="link2" column="link2"/>
+        <result property="link3" column="link3"/>
+        <result property="video1" column="video1"/>
+        <result property="video2" column="video2"/>
+        <result property="video3" column="video3"/>
+        <result property="discontinued" column="discontinued"/>
+        <result property="action" column="action"/>
+        <result property="healthScore" column="health_score"/>
+        <result property="efficiencyScore" column="efficiency_score"/>
+        <result property="ecoScore" column="eco_score"/>
+        <result property="commitId" column="commit_id"/>
+        <result property="productionCost" column="production_cost"/>
+    </resultMap>
+
+    <select id="getProductById" resultMap="ProductResultMap">
+        SELECT * FROM products
+        WHERE id = #{productId}
+    </select>
+    
+    <select id="getProductsByUPC" resultMap="ProductResultMap">
+        SELECT p.* FROM products p
+        JOIN products_upcs pu ON pu.product_id =p.id 
+		JOIN upcs u ON u.id = pu.upc_id 
+        WHERE u.upc = #{upc};
+    </select>
+    
+    <select id="getProductsByModel" resultMap="ProductResultMap">
+        SELECT p.* FROM products p
+        JOIN products_models pm ON pm.product_id = p.id 
+		JOIN models m ON m.id = pm.model_id 
+        WHERE m.model = #{model};
+    </select>
+    
+    <select id="getProductsByISBN" resultMap="ProductResultMap">
+        SELECT p.* FROM products p
+        JOIN products_isbns pi ON pi.product_id = p.id 
+		JOIN isbns i ON i.id = pi.model_id 
+        WHERE i.isbn = #{isbn};
+    </select>
+    
+    <select id="getProductsByLink" resultMap="ProductResultMap">
+        SELECT * FROM products
+        WHERE link1 = #{link}
+        OR link2 = #{link}
+        OR link3 = #{link}
+    </select>
+    
+    <select id="getProductsBySoldLink" resultMap="ProductResultMap">
+        SELECT product_id AS id FROM products_locations
+        WHERE online_location = #{link}
+    </select>
+
+    <select id="getProductsByTitle" resultMap="ProductResultMap">
+        SELECT product_id AS id FROM products_descriptions
+        WHERE title = #{title}
+        AND locale = #{locale}
+    </select>
+
+    <select id="getProductsBySKU" resultMap="ProductResultMap">
+        SELECT * FROM products
+        WHERE id IN (SELECT product_id FROM products_skus WHERE sku_id IN (SELECT id FROM skus WHERE stock_keeping_unit = #{sku}))
+    </select>
+    
+    <select id="getProductsByUPCAndTitle" resultMap="ProductResultMap">
+    	SELECT p.* FROM products p
+		JOIN products_descriptions pd ON pd.product_id=p.id
+		JOIN products_upcs pu ON pu.product_id =p.id 
+		JOIN upcs u ON u.id = pu.upc_id 
+		WHERE pd.title = #{title}
+		AND u.upc = #{upc};
+    </select>
+    
+    <insert id="createProduct" parameterType="com.kp.mw.db.dbos.ProductDBO">
+        INSERT INTO products (id, username, creation_time, update_time, mass, display_mass_unit, length, width, height, display_lenght_unit, volume,
+         display_volume_unit, category, nutrition_facts_per_quantity, nutrition_facts_unit,normalized_length,normalized_width,normalized_height,normalized_volume,normalized_mass,
+          link1, link2, link3, health_score, efficiency_score, eco_score, production_cost, video1, video2, video3, commit_id)
+        VALUES (#{product.id}, #{product.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{product.mass}, #{product.displayMassUnit}, #{product.length},
+         #{product.width}, #{product.height}, #{product.displayLenghtUnit}, #{product.volume}, #{product.displayVolumeUnit}, #{product.category}, #{product.nutritionFactsPerQuantity},
+          #{product.nutritionFactsUnit}, #{product.normalizedLength},#{product.normalizedWidth},#{product.normalizedHeight},#{product.normalizedVolume},
+          #{product.normalizedMass},#{product.link1},#{product.link2},#{product.link3},#{product.healthScore},#{product.efficiencyScore},#{product.ecoScore}, #{product.productionCost},
+           #{product.video1}, #{product.video2}, #{product.video3}, #{product.commitId})
+    </insert>
+    
+    <update id="updateProduct" parameterType="com.kp.mw.db.dbos.ProductDBO">
+        UPDATE products 
+        SET username = #{product.username}, update_time = CURRENT_TIMESTAMP, mass = #{product.mass},
+         display_mass_unit = #{product.displayMassUnit}, length = #{product.length}, width = #{product.width}, height = #{product.height},
+         display_lenght_unit = #{product.displayLenghtUnit}, volume = #{product.volume}, display_volume_unit = #{product.displayVolumeUnit},
+         category = #{product.category}, nutrition_facts_per_quantity = #{product.nutritionFactsPerQuantity}, nutrition_facts_unit = #{product.nutritionFactsUnit},
+         normalized_length = #{product.normalizedLength}, normalized_width = #{product.normalizedWidth},
+         normalized_height = #{product.normalizedHeight}, normalized_volume = #{product.normalizedVolume}, normalized_mass = #{product.normalizedMass},
+         link1 = #{product.link1}, link2 = #{product.link2}, link3 = #{product.link3}, discontinued = #{product.discontinued},
+         health_score = #{product.healthScore}, efficiency_score = #{product.efficiencyScore}, eco_score = #{product.ecoScore}, production_cost = #{product.productionCost},
+         video1 = #{product.video1}, video2 = #{product.video2}, video3 = #{product.video3}, commit_id = #{product.commitId}
+        WHERE id = #{product.id}
+    </update>
+    
+    <select id="getProductChangeHistory" resultMap="ProductVersioningResultMap">
+        SELECT * FROM versioning.products
+        WHERE id = #{productId}
+        <foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductChangeHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products
+        WHERE id = #{productId}
+        <foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+    </select>
+    
+    <select id="getMissingSearchProductIds" resultType="java.util.UUID">
+         SELECT p.id FROM products p
+		 LEFT JOIN search s ON s.product_id = p.id
+		 WHERE s.id IS null;
+    </select>
+    
+    <select id="getMissingLocationsProductIds" resultType="java.util.UUID">
+         SELECT p.id FROM products p
+		 LEFT JOIN products_locations pl ON pl.product_id = p.id
+		 WHERE pl.id IS null;
+    </select>
+    
+    <update id="updateProductHasImages" parameterType="com.kp.mw.db.dbos.ProductDBO">
+        UPDATE products 
+        SET username = #{username}, update_time = CURRENT_TIMESTAMP, has_images = #{hasImages}
+        WHERE id = #{productId}
+    </update>
+    
+     <select id="getProductsBy" resultMap="ProductResultMap">
+        SELECT * FROM products
+        WHERE 1=1
+        <if test="upc != null">
+        	AND id IN (SELECT product_id FROM products_upcs WHERE upc_id = (SELECT id FROM upcs WHERE upc = #{upc}))
+        </if>
+        <if test="isbn != null">
+        	AND id IN (SELECT product_id FROM products_isbns WHERE isbn_id = (SELECT id FROM isbns WHERE isbn = #{isbn}))
+        </if>
+        <if test="model != null">
+        	AND id IN (SELECT product_id FROM products_models WHERE model_id = (SELECT id FROM models WHERE model = #{model}))
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise></otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getProductsByCount" resultType="Integer">
+        SELECT count(*) FROM products
+        WHERE 1=1
+        <if test="upc != null">
+        	AND id IN (SELECT product_id FROM products_upcs WHERE upc_id = (SELECT id FROM upcs WHERE upc = #{upc}))
+        </if>
+        <if test="isbn != null">
+        	AND id IN (SELECT product_id FROM products_isbns WHERE isbn_id = (SELECT id FROM isbns WHERE isbn = #{isbn}))
+        </if>
+        <if test="model != null">
+        	AND id IN (SELECT product_id FROM products_models WHERE model_id = (SELECT id FROM models WHERE model = #{model}))
+        </if>
+     </select>
+     
+      <delete id="deleteProduct">
+        DELETE FROM products
+        WHERE id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductsTitles" resultMap="ProductTitleResultMap">
+        SELECT product_id AS id, title FROM products_descriptions
+        WHERE locale = #{locale}
+        ORDER BY creation_time DESC
+    </select>
+
+</mapper>

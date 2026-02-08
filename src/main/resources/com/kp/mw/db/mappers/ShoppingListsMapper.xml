@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ShoppingListsMapper">
+    <resultMap id="ShoppingListResultMap" type="com.kp.mw.db.dbos.ShoppingListDBO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="name" column="name"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+     </resultMap>
+     
+     <resultMap id="ShoppingListUserResultMap" type="com.kp.mw.db.dbos.ShoppingListUserDBO">
+        <id property="id" column="id"/>
+        <result property="shoppingListId" column="shopping_list_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="role" column="role"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+     </resultMap>
+     
+     <resultMap id="ShoppingListContentResultMap" type="com.kp.mw.db.dbos.ShoppingListContentDBO">
+        <id property="id" column="id"/>
+        <result property="shoppingListId" column="shopping_list_id"/>
+        <result property="productLocationId" column="product_location_id"/>
+        <result property="listQuantity" column="list_quantity"/>
+        <result property="isChecked" column="is_checked"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="locale" column="locale"/>
+     </resultMap>
+     
+     <insert id="createShoppingList" parameterType="com.kp.mw.db.dbos.ShoppingListDBO">
+        INSERT INTO shopping_lists (id, user_id, name, creation_time, update_time)
+        VALUES (#{shoppingList.id}, #{shoppingList.userId}, #{shoppingList.name}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <update id="updateShoppingList">
+        UPDATE shopping_lists 
+        SET name = #{name}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+     </update>
+     
+      <select id="getShoppingListById" resultMap="ShoppingListResultMap">
+        SELECT * FROM shopping_lists
+        WHERE id = #{id}
+     </select>
+     
+     <select id="getUserShoppingLists" resultMap="ShoppingListResultMap">
+        SELECT * FROM shopping_lists
+        WHERE user_id = #{userId}
+        OR id IN (SELECT shopping_list_id FROM shopping_lists_users WHERE user_id =#{userId})
+     </select>
+     
+     <delete id="removeShoppingList">
+        DELETE FROM shopping_lists 
+        WHERE id = #{id}
+     </delete>
+     
+     <insert id="addUserToShoppingList" parameterType="com.kp.mw.db.dbos.ShoppingListUserDBO">
+        INSERT INTO shopping_lists_users (id, shopping_list_id, user_id, role, creation_time, update_time)
+        VALUES (#{listUser.id}, #{listUser.shoppingListId}, #{listUser.userId}, #{listUser.role}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <select id="getShoppingListUsers" resultMap="ShoppingListUserResultMap">
+     	SELECT  un.*, u.username FROM
+		(SELECT l.user_id, l.id AS shopping_list_id, 30 AS role FROM shopping_lists l
+		UNION
+		SELECT lu.user_id, lu.shopping_list_id, role FROM shopping_lists_users lu) un
+		LEFT JOIN users.users u ON u.id = un.user_id
+		WHERE un.shopping_list_id = #{shoppingListId};
+     </select>
+     
+     <select id="getShoppingListTotalUsersCount" resultType="Integer">
+     	SELECT  count(*) FROM
+		(SELECT l.user_id, l.id AS shopping_list_id, 30 AS role FROM shopping_lists l
+		UNION
+		SELECT lu.user_id, lu.shopping_list_id, role FROM shopping_lists_users lu) un
+		WHERE un.shopping_list_id = #{shoppingListId};
+     </select>
+     
+     <select id="getShoppingListUsersCount" resultType="Integer">
+        SELECT count(*) FROM shopping_lists_users
+        WHERE shopping_list_id = #{shoppingListId}
+     </select>
+     
+     <select id="getUserShoppingListsCount" resultType="Integer">
+        SELECT count(*) FROM shopping_lists
+        WHERE user_id = #{userId}
+     </select>
+     
+     <select id="getShoppingListUserById" resultMap="ShoppingListUserResultMap">
+        SELECT *, u.username FROM shopping_lists_users slu
+        LEFT JOIN users.users u ON u.id = slu.user_id
+        WHERE slu.shopping_list_id = #{shoppingListId}
+        AND slu.user_id = #{userId}
+     </select>
+     
+     <select id="getShoppingListUserRole" resultType="Integer">
+     	SELECT MAX(r.role)
+     	FROM (
+	        SELECT role FROM shopping_lists_users slu
+	        WHERE slu.shopping_list_id = #{shoppingListId}
+	        AND slu.user_id = #{userId}
+	        UNION
+	        SELECT 30 AS role FROM shopping_lists sl
+	        WHERE sl.id = #{shoppingListId}
+	        AND sl.user_id = #{userId}
+        ) r
+     </select>
+     
+     <update id="updateShoppingListUserRole" >
+        UPDATE shopping_lists_users
+        SET role = #{newRole}
+        WHERE shopping_list_id = #{shoppingListId}
+        AND user_id = #{userId}
+     </update>
+     
+     <delete id="removeUserFromShoppingList">
+        DELETE FROM shopping_lists_users
+        WHERE shopping_list_id = #{shoppingListId}
+        AND user_id = #{userId}
+     </delete>
+     
+     <insert id="addContentToShoppingList" parameterType="com.kp.mw.db.dbos.ShoppingListContentDBO">
+        INSERT INTO shopping_lists_contents (id, shopping_list_id, product_location_id, list_quantity, is_checked, locale, creation_time, update_time)
+        VALUES (#{listContent.id}, #{listContent.shoppingListId}, #{listContent.productLocationId}, #{listContent.listQuantity}, #{listContent.isChecked},  #{listContent.locale}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     	ON CONFLICT (shopping_list_id, product_location_id) DO UPDATE 
+     	SET list_quantity = #{listContent.listQuantity}, is_checked = #{listContent.isChecked}, locale = #{listContent.locale}, update_time = CURRENT_TIMESTAMP
+     </insert>
+     
+      <select id="getShoppingListContent" resultMap="ShoppingListContentResultMap">
+        SELECT * FROM shopping_lists_contents
+        WHERE shopping_list_id = #{shoppingListId}
+        AND product_location_id = #{productLocationId}
+     </select>
+
+     <select id="getShoppingListContents" resultMap="ShoppingListContentResultMap">
+        SELECT * FROM shopping_lists_contents
+        WHERE shopping_list_id = #{shoppingListId}
+     </select>
+     
+     <select id="getShoppingListProductsCount" resultType="Integer">
+     	SELECT sum(list_quantity) 
+		FROM shopping_lists_contents
+		WHERE shopping_list_id = #{shoppingListId}
+		GROUP BY shopping_list_id;
+     </select>
+     
+     <update id="updateShoppingListContent">
+        UPDATE shopping_lists_contents
+        SET list_quantity = #{newQuantity}, is_checked = #{isChecked}
+        WHERE shopping_list_id = #{shoppingListId}
+        AND product_location_id = #{productLocationId}
+     </update>
+     
+     <delete id="removeShoppingListContent">
+        DELETE FROM shopping_lists_contents
+        WHERE shopping_list_id = #{shoppingListId}
+        AND  product_location_id = #{productLocationId}
+     </delete>
+     
+</mapper>

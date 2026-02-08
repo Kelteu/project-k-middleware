@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.StatsMapper">
+    
+    <select id="getTotalProductsCount" resultType="Long">
+        SELECT count(id) FROM products;
+    </select>
+    
+    <select id="getTotalProductsLocationsCount" resultType="Long">
+        SELECT count(id) FROM products_locations;
+    </select>
+
+	<select id="getTotalStoresCount" resultType="Long">
+        SELECT count(id) FROM stores;
+    </select>
+    
+    <select id="getTotalUsersCount" resultType="Long">
+        SELECT count(id) FROM users.users;
+    </select>
+
+	<select id="getStatisticsValue" resultType="Long">
+        SELECT value FROM resources."statistics" WHERE name = #{name};
+    </select>
+
+    <update id="setStatisticsValue">
+    	UPDATE resources."statistics" SET value = #{value}
+    	WHERE name = #{name};
+    </update>
+
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.EmailsMapper">
+	<resultMap id="EmailResult" type="com.kp.mw.db.dbos.EmailDBO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="lastRetryTime" column="last_retry_time"/>
+        <result property="retries" column="retries"/>
+        <result property="toEmail" column="to_email"/>
+        <result property="fromEmail" column="from_email"/>
+        <result property="title" column="title"/>
+        <result property="message" column="message"/>
+        <result property="type" column="type"/>
+        <result property="error" column="error"/>
+        <result property="token" column="token"/>
+    </resultMap>
+
+	<insert id="createEmail" parameterType="com.kp.mw.db.dbos.EmailDBO">
+        INSERT INTO emails.emails (id, user_id, creation_time, to_email, from_email, title, message, type)
+        VALUES (#{email.id}, #{email.userId}, CURRENT_TIMESTAMP, #{email.toEmail}, #{email.fromEmail}, #{email.title}, #{email.message}, #{email.type})
+    </insert>
+
+	<delete id="deleteEmail">
+        DELETE FROM emails.emails
+        WHERE id = #{emailId}
+    </delete>
+    
+    <update id="updateEmail">
+        UPDATE emails.emails
+        SET retries = #{retries}, last_retry_time = CURRENT_TIMESTAMP, error = #{error}, token = null
+        WHERE id = #{emailId}
+    </update>
+    
+    <update id="lockEmailToSend">
+        UPDATE emails.emails
+        SET token = #{token}
+        WHERE (id, creation_time) IN (SELECT id, MIN(creation_time) FROM emails.emails WHERE token IS NULL AND retries &lt; 3 GROUP BY id)
+        AND token IS NULL
+    </update>
+    
+    <select id="getEmailToSend" resultMap="EmailResult">
+        SELECT * FROM emails.emails
+        WHERE token = #{token}
+    </select>
+</mapper>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsRatingsMapper">
+    <resultMap id="ProductRatingResultMap" type="com.kp.mw.db.dbos.ProductRatingDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="locale" column="locale"/>
+        <result property="score" column="score"/>
+     </resultMap>
+     
+      <insert id="createProductRating" parameterType="com.kp.mw.db.dbos.ProductRatingDBO">
+        INSERT INTO products_ratings (id, product_id, username, creation_time, update_time, title, description, locale, score)
+        VALUES (#{rating.id}, #{rating.productId}, #{rating.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{rating.title}, #{rating.description}, #{rating.locale}, #{rating.score})
+     </insert>
+     
+     <select id="getProductRating" resultMap="ProductRatingResultMap">
+        SELECT * FROM products_ratings
+        WHERE id = #{ratingId}
+     </select>
+     
+     <update id="updateProductRating" parameterType="com.kp.mw.db.dbos.ProductRatingDBO">
+        UPDATE products_ratings 
+        SET update_time = CURRENT_TIMESTAMP, title = #{rating.title}, description = #{rating.description}, locale = #{rating.locale}
+        WHERE id = #{rating.id}
+        AND username = #{rating.username}
+        AND product_id = #{rating.productId}
+     </update>
+     
+     <update id="setProductRating">
+     	UPDATE products
+		SET rating = #{rating}
+		WHERE id = #{id}
+		OR (false AND 'xignore' = 'ignore');
+     </update>
+     
+     <select id="getProductRatings" resultMap="ProductRatingResultMap">
+        SELECT pr.*
+        FROM products_ratings pr
+        WHERE pr.product_id = #{productId}
+        <if test="locale != null">AND pr.locale = #{locale}</if>
+        <choose>
+           <when test="sort != null">
+               ORDER BY ${sort}
+           </when>
+           <otherwise>ORDER BY pr.creation_time</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductRatingsCount" resultType="Integer">
+        SELECT count(*) FROM products_ratings
+        WHERE product_id = #{productId}
+        <if test="locale != null">AND locale = #{locale}</if>
+    </select>
+    
+    <select id="userProductRatingsCount" resultType="Integer">
+    	SELECT count(*) FROM products_ratings 
+    	WHERE product_id = #{productId} 
+    	AND username = #{username};
+    </select>
+    
+    <select id="calculateProductRatingScore" resultType="Integer">
+    	SELECT AVG(score) 
+    	FROM products_ratings
+    	WHERE product_id = #{productId};
+    </select>
+    
+    <select id="getProductRatingScore" resultType="Integer">
+    	SELECT score 
+    	FROM products
+    	WHERE id = #{productId};
+    </select>
+    
+    <update id="moveProductRatingsToOtherProduct">
+     	UPDATE products_ratings
+     	SET product_id = #{targetProductId}
+     	WHERE product_id = #{sourceProductId}
+     </update>
+</mapper>

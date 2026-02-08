@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.CountriesMapper">
+    <resultMap id="CountryResultMap" type="com.kp.mw.db.dbos.CountryDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="value" column="value"/>
+        <result property="iso2" column="iso_2"/>
+        <result property="currency" column="currency"/>
+        <result property="hasFinancialDivisions" column="has_financial_divisions"/>
+        <result property="isCountry" column="is_country"/>
+        <result property="parent" column="parent"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <resultMap id="MadeInChangeResultMap" type="com.kp.mw.dtos.MadeInChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="value" column="value"/>
+        <result property="iso2" column="iso_2"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <select id="getProductCountries" resultMap="CountryResultMap">
+        SELECT c.id, c.value, c.iso_2, c.currency, c.has_financial_divisions, c.is_country, c.parent, pc.username, pc.creation_time FROM countries c
+        JOIN products_countries pc ON pc.country_id = c.id
+        WHERE pc.product_id = #{productId}
+     </select>
+     
+     <select id="getCountries" resultMap="CountryResultMap">
+        SELECT * FROM countries WHERE is_country = true;
+     </select>
+     
+     <select id="getAllCountries" resultMap="CountryResultMap">
+        SELECT * FROM countries;
+     </select>
+     
+     <select id="getCountryForIso" resultMap="CountryResultMap">
+        SELECT * FROM countries
+        WHERE iso_2 = #{iso2}
+     </select>
+     
+     <select id="getCountryDivisionsForIso" resultMap="CountryResultMap">
+        SELECT * FROM countries
+        WHERE parent = #{iso2}
+     </select>
+     
+     <select id="getCountryForName" resultMap="CountryResultMap">
+        SELECT * FROM countries
+        WHERE value = #{name}
+        AND parent = #{parent}
+     </select>
+     
+     <insert id="addCountryToProduct">
+        INSERT INTO products_countries (country_id, product_id, username, creation_time, commit_id)
+        VALUES (#{countryId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_countries_product_id_country_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeCountryFromProduct">
+        DELETE FROM products_countries 
+        WHERE country_id = #{countryId} 
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductMadeInChangesHistory" resultMap="MadeInChangeResultMap">
+        SELECT pc.*, c.value, c.iso_2 FROM versioning.products_countries pc
+        LEFT JOIN LATERAL (SELECT * FROM versioning.countries co WHERE co.id = pc.country_id limit 1 ) c ON true
+        WHERE pc.product_id = #{productId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pc.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductMadeInChangesHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_countries pc
+        LEFT JOIN LATERAL (SELECT * FROM versioning.countries co WHERE co.id = pc.country_id limit 1 ) c ON true
+        WHERE pc.product_id = #{productId}
+    </select>
+</mapper>

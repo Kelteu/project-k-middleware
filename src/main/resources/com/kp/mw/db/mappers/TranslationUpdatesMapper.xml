@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.TranslationUpdatesMapper">
+	<resultMap id="TranslationUpdateResultMap" type="com.kp.mw.db.dbos.TranslationUpdateDBO">
+	 	<id property="id" column="id"/>
+	 	<result property="productId" column="product_id"/>
+	 	<result property="locale" column="locale"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+    </resultMap>
+    
+    <select id="getOldestTranslationUpdate" resultMap="TranslationUpdateResultMap">
+        SELECT * FROM translation_updates
+        WHERE creation_time &lt;=  NOW() - INTERVAL '2 minutes'
+        ORDER BY creation_time ASC
+        LIMIT 1
+    </select>
+    
+    <select id="getOldestTranslationsUpdates" resultMap="TranslationUpdateResultMap">
+        SELECT * FROM translation_updates
+        WHERE creation_time &lt;=  NOW() - INTERVAL '2 minutes'
+        <if test="random != null">OFFSET floor(random() * #{random})</if>
+        <if test="limit != null">LIMIT #{limit}</if>
+    </select>
+    
+    <insert id="createTranslationUpdate" parameterType="com.kp.mw.db.dbos.TranslationUpdateDBO">
+        INSERT INTO translation_updates (id, product_id, locale, username, creation_time)                             
+        VALUES (#{update.id}, #{update.productId}, #{update.locale}, #{update.username}, CURRENT_TIMESTAMP)
+        ON CONFLICT (product_id) DO NOTHING
+    </insert>
+    
+     <delete id="removeTranslationUpdate">
+        DELETE FROM translation_updates 
+        WHERE id = #{id}
+     </delete>
+
+</mapper>

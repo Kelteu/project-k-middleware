@@ -1,0 +1,4 @@
+#https://hub.docker.com/r/jumpmind/symmetricds/tags
+FROM jumpmind/symmetricds:3.14.11
+
+#COPY ./postgresql-42.6.0.jar /opt/symmetric-ds/lib

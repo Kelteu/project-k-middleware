@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsDescriptionsMapper">
+	<resultMap id="ProductDescriptionResultMap" type="com.kp.mw.db.dbos.ProductDescriptionDBO">
+        <id property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="locale" column="locale"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+    </resultMap>
+    
+    <insert id="createProductDescription" parameterType="com.kp.mw.db.dbos.ProductDescriptionDBO">
+        INSERT INTO products_descriptions (id, username, creation_time, update_time, product_id, locale, title, description, short_description, language)
+        VALUES (#{pd.id}, #{pd.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{pd.productId}, #{pd.locale}, #{pd.title}, #{pd.description}, #{pd.shortDescription}, #{pd.language}::regconfig)
+    </insert>
+    
+    <select id="getProductDescriptionById" resultMap="ProductDescriptionResultMap">
+        SELECT * FROM products_descriptions
+        WHERE id = #{pdId}
+    </select>
+
+    <select id="getProductDescription" resultMap="ProductDescriptionResultMap">
+        SELECT * FROM products_descriptions
+        WHERE product_id = #{productId}
+        AND locale = #{locale}
+    </select>
+    
+    <update id="updateProductDescription" parameterType="com.kp.mw.db.dbos.ProductDescriptionDBO">
+        UPDATE products_descriptions 
+        SET username = #{pd.username}, update_time = CURRENT_TIMESTAMP, title = #{pd.title}, description = #{pd.description}, short_description = #{pd.shortDescription}
+        WHERE id = #{pd.id}
+    </update>
+</mapper>

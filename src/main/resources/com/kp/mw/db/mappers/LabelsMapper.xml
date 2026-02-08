@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.LabelsMapper">
+    <resultMap id="LabelResultMap" type="com.kp.mw.db.dbos.LabelDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+     </resultMap>
+     
+      <resultMap id="LabelChangeResultMap" type="com.kp.mw.dtos.LabelChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <insert id="createLabel" parameterType="com.kp.mw.db.dbos.LabelDBO">
+        INSERT INTO labels (id, username, creation_time, update_time, value, locale, key, commit_id)
+        VALUES (#{label.id}, #{label.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{label.value}, #{label.locale}, MD5(#{label.value} || #{label.locale}), #{label.commitId})
+     </insert>
+     
+     <update id="updateLabel" parameterType="com.kp.mw.db.dbos.LabelDBO">
+        UPDATE labels 
+        SET username = #{label.username}, update_time = CURRENT_TIMESTAMP, value = #{label.value}, key = MD5(#{label.value} || #{label.locale}), commit_id = #{label.commitId}
+        WHERE id = #{label.id}
+     </update>
+     
+      <select id="getLabelById" resultMap="LabelResultMap">
+          SELECT * FROM labels
+        WHERE id = #{labelId}
+     </select>
+     
+     <select id="getLabelByValueAndLocale" resultMap="LabelResultMap">
+        SELECT * FROM labels
+        WHERE value = #{value}
+        AND locale = #{locale}
+     </select>
+
+     <select id="getProductLabels" resultMap="LabelResultMap">
+        SELECT l.id, l.value, l.locale, pl.username, pl.creation_time FROM labels l
+        JOIN products_labels pl ON pl.label_id = l.id
+        WHERE pl.product_id = #{productId}
+        AND l.locale = #{locale}
+     </select>
+     
+     <select id="getAllProductLabels" resultMap="LabelResultMap">
+        SELECT l.id, l.value, l.locale, pl.username, pl.creation_time FROM labels l
+        JOIN products_labels pl ON pl.label_id = l.id
+        WHERE pl.product_id = #{productId}
+     </select>
+     
+     <select id="getLabels" resultMap="LabelResultMap">
+        SELECT * FROM labels
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(value)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getLabelsCount" resultType="Integer">
+        SELECT count(*) FROM labels
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addLabelToProduct">
+        INSERT INTO products_labels (label_id, product_id, username, creation_time, commit_id)
+        VALUES (#{labelId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_labels_product_id_label_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeLabelFromProduct">
+        DELETE FROM products_labels 
+        WHERE label_id = #{labelId} 
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <delete id="deleteLabel">
+        DELETE FROM labels 
+        WHERE id = #{id} 
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+
+     <select id="getProductLabelsHistory" resultMap="LabelChangeResultMap">
+        SELECT pl.*, l.value, l.locale FROM versioning.products_labels pl
+        LEFT JOIN LATERAL (SELECT * FROM versioning.labels lb WHERE lb.id = pl.label_id limit 1 ) l ON true 
+        WHERE pl.product_id = #{productId}
+        AND l.locale = #{locale}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pl.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductLabelsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_labels pl
+        LEFT JOIN LATERAL (SELECT * FROM versioning.labels lb WHERE lb.id = pl.label_id limit 1 ) l ON true
+        WHERE pl.product_id = #{productId}
+        AND l.locale = #{locale}
+    </select>
+</mapper>

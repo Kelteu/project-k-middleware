@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsViewsMapper">
+	<select id="createProductViewsEntry" resultType="java.math.BigInteger">
+        INSERT INTO products_views (product_id, views)                             
+        VALUES (#{productId}, 1)
+        ON CONFLICT (product_id) DO UPDATE 
+        SET views = products_views.views + 1
+        RETURNING views;
+    </select>
+
+	<select id="updateProductViews" resultType="java.math.BigInteger">
+        UPDATE products_views
+		SET views = views + 1
+		WHERE product_id = #{productId}
+		RETURNING views;
+    </select>
+    
+    <select id="addProductViews" resultType="java.math.BigInteger">
+        UPDATE products_views
+		SET views = views + #{value}
+		WHERE product_id = #{productId}
+		RETURNING views;
+    </select>
+    
+    <select id="getProductViews" resultType="java.math.BigInteger">
+        SELECT views FROM products_views
+		WHERE product_id = #{productId}
+    </select>
+
+</mapper>

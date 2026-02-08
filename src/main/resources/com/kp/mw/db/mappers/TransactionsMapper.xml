@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.TransactionsMapper">
+    <resultMap id="TransactionResultMap" type="com.kp.mw.db.dbos.TransactionDBO">
+        <id property="id" column="id"/>
+        <result property="transactionId" column="transaction_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="walletId" column="wallet_id"/>
+        <result property="value" column="value"/>
+        <result property="currency" column="currency"/>
+        <result property="credits" column="credits"/>
+        <result property="status" column="status"/>
+        <result property="error" column="error"/>
+        <result property="brand" column="brand"/>
+        <result property="last4" column="last4"/>
+        <result property="plan" column="plan"/>
+        <result property="type" column="type"/>
+        <result property="receipt" column="receipt"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="completionTime" column="completion_time"/>
+        <result property="isIos" column="is_ios"/>
+     </resultMap>
+     
+     <insert id="createTransaction">
+        INSERT INTO credits.external_transactions (id, transaction_id, user_id, wallet_id, value, currency, credits, status, plan, type, creation_time, is_ios)
+        VALUES (#{transaction.id}, #{transaction.transactionId}, #{transaction.userId}, #{transaction.walletId}, #{transaction.value}, #{transaction.currency},
+         #{transaction.credits}, #{transaction.status}, #{transaction.plan}, #{transaction.type}, CURRENT_TIMESTAMP, #{transaction.isIos})
+     </insert>
+     
+     <select id="getTransactionById" resultMap="TransactionResultMap">
+        SELECT t.* FROM credits.external_transactions t
+        WHERE t.id = #{transactionId}
+     </select>
+     
+     <select id="getTransactionByTransactionId" resultMap="TransactionResultMap">
+        SELECT t.* FROM credits.external_transactions t
+        WHERE t.transaction_id = #{transactionId}
+     </select>
+     
+     <select id="getTransactionsByUserId" resultMap="TransactionResultMap">
+        SELECT t.* FROM credits.external_transactions t
+        WHERE t.user_id = #{userId}
+     </select>
+     
+     <update id="updateTransactionStatus">
+     	UPDATE credits.external_transactions
+     	SET status = #{status}, error=#{error}, brand=#{brand}, last4=#{last4}, completion_time = CURRENT_TIMESTAMP
+     	WHERE id = #{transactionId}
+     </update>
+     
+     <update id="updateTransactionReceiptUrl">
+     	UPDATE credits.external_transactions
+     	SET receipt = #{receiptUrl}
+     	WHERE id = #{transactionId}
+     </update>
+</mapper>

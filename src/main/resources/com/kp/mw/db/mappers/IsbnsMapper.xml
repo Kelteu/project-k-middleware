@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.IsbnsMapper">
+    <resultMap id="IsbnResultMap" type="com.kp.mw.db.dbos.IsbnDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="isbn" column="isbn"/>
+     </resultMap>
+     
+     <resultMap id="IsbnChangeResultMap" type="com.kp.mw.dtos.IsbnChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="isbn" column="isbn"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <insert id="createIsbn" parameterType="com.kp.mw.db.dbos.IsbnDBO">
+        INSERT INTO isbns (id, username, creation_time, isbn, commit_id)
+        VALUES (#{isbn.id}, #{isbn.username}, CURRENT_TIMESTAMP, #{isbn.isbn}, #{isbn.commitId})
+     </insert>
+     
+     <update id="updateIsbn" parameterType="com.kp.mw.db.dbos.IsbnDBO">
+        UPDATE isbns 
+        SET username = #{isbn.username}, update_time = CURRENT_TIMESTAMP, isbn = #{isbn.isbn}, commit_id = #{isbn.commitId}
+        WHERE id = #{isbn.id}
+     </update>
+     
+      <select id="getIsbnById" resultMap="IsbnResultMap">
+        SELECT * FROM isbns
+        WHERE id = #{isbnId}
+     </select>
+     
+     <select id="getIsbnByValue" resultMap="IsbnResultMap">
+        SELECT * FROM isbns
+        WHERE isbn = #{value}
+     </select>
+
+     <select id="getProductIsbns" resultMap="IsbnResultMap">
+        SELECT u.id, u.isbn, ps.username, ps.creation_time FROM isbns u
+        JOIN products_isbns ps ON ps.isbn_id = u.id
+        WHERE ps.product_id = #{productId}
+     </select>
+     
+     <select id="getIsbns" resultMap="IsbnResultMap">
+        SELECT * FROM isbns
+        WHERE 1=1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND isbn ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(isbn)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getIsbnsCount" resultType="Integer">
+        SELECT count(*) FROM isbns
+        WHERE 1=1
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+	           	AND isbn ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addIsbnToProduct">
+        INSERT INTO products_isbns (isbn_id, product_id, username, creation_time, commit_id)
+        VALUES (#{isbnId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_isbns_product_id_isbn_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeIsbnFromProduct">
+        DELETE FROM products_isbns
+        WHERE isbn_id = #{isbnId}
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductIsbnsHistory" resultMap="IsbnChangeResultMap">
+        SELECT ps.*, s.isbn FROM versioning.products_isbns ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.isbns sr WHERE sr.id = ps.isbn_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY ps.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductIsbnsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_isbns ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.isbns sr WHERE sr.id = ps.isbn_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+    </select>
+</mapper>

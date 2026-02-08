@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.CreditsMapper">
+    <resultMap id="WalletResultMap" type="com.kp.mw.db.dbos.WalletDBO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="creditAvailable" column="credit_available"/>
+     </resultMap>
+     
+     <resultMap id="WalletTransactionResultMap" type="com.kp.mw.db.dbos.WalletTransactionDBO">
+        <id property="id" column="id"/>
+        <result property="walletId" column="wallet_id"/>
+        <result property="externalTransactionId" column="external_transaction_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="creditProcessed" column="credit_processed"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="action" column="action"/>
+        <result property="message" column="message"/>
+        <result property="transactionType" column="transaction_type"/>
+        <result property="receipt" column="receipt"/>
+     </resultMap>
+     
+     <select id="getWalletTransactionById" resultMap="WalletTransactionResultMap">
+        SELECT wt.* FROM credits.wallets_transactions wt
+        WHERE wt.id = #{walletTransactionId}
+     </select>
+     
+     <select id="getWalletTransactionByExternalTransactionId" resultMap="WalletTransactionResultMap">
+        SELECT wt.* FROM credits.wallets_transactions wt
+        WHERE wt.external_transaction_id = #{externalTransactionId}
+     </select>
+     
+     <select id="getWalletTransactionsByWalletId" resultMap="WalletTransactionResultMap">
+        SELECT wt.* FROM credits.wallets_transactions wt
+        WHERE wt.wallet_id = #{walletId}
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time DESC NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+      <select id="getWalletTransactionsByWalletIdCount" resultType="Integer">
+        SELECT count(*) FROM credits.wallets_transactions wt
+        WHERE wt.wallet_id = #{walletId}
+     </select>
+     
+     <insert id="createWalletTransaction">
+        INSERT INTO credits.wallets_transactions (id, wallet_id, external_transaction_id, user_id, credit_processed, action, message, transaction_type, creation_time)
+        VALUES (#{transaction.id}, #{transaction.walletId}, #{transaction.externalTransactionId}, #{transaction.userId}, #{transaction.creditProcessed}, #{transaction.action}, #{transaction.message}, #{transaction.transactionType}, CURRENT_TIMESTAMP)
+     </insert>
+          
+     <select id="getWalletById" resultMap="WalletResultMap">
+        SELECT w.* FROM credits.wallets w
+        WHERE w.id = #{walletId}
+     </select>
+     
+     <select id="getWalletByUserId" resultMap="WalletResultMap">
+        SELECT w.* FROM credits.wallets w
+        WHERE w.user_id = #{userId}
+     </select>
+     
+     <insert id="createWallet">
+        INSERT INTO credits.wallets (id, user_id, credit_available, creation_time, update_time)
+        VALUES (#{wallet.id}, #{wallet.userId}, #{wallet.creditAvailable}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <update id="updateWalletAvailableCredit">
+     	UPDATE credits.wallets
+     	SET credit_available = #{value}, update_time = CURRENT_TIMESTAMP
+     	WHERE id = #{walletId}
+     </update>
+     
+     <update id="updatWalletTransactionReceiptUrl">
+     	UPDATE credits.wallets_transactions
+     	SET receipt = #{receiptUrl}
+     	WHERE external_transaction_id = #{transactionId}
+     </update>
+</mapper>

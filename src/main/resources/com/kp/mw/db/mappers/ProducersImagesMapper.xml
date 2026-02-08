@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProducersImagesMapper">
+	<resultMap id="ImageResult" type="com.kp.mw.db.dbos.ImageDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="producerId" column="producer_id"/>
+        <result property="isMain" column="is_main"/>
+        <result property="relativeLocation" column="relative_location"/>
+    </resultMap>
+    
+    <resultMap id="ImageChangeResultMap" type="com.kp.mw.dtos.ProducerImageChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="producerId" column="producer_id"/>
+        <result property="isMain" column="is_main"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+    
+    <insert id="createImage" parameterType="com.kp.mw.db.dbos.ImageDBO">
+        INSERT INTO producers_images (id, username, creation_time, update_time, producer_id, is_main, relative_location, commit_id)
+        VALUES (#{image.id}, #{image.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{image.producerId}, #{image.isMain}, #{image.relativeLocation}, #{image.commitId})
+    </insert>
+    
+    <select id="getImageById" resultMap="ImageResult">
+        SELECT * FROM producers_images
+        WHERE id = #{imageId}
+    </select>
+    
+    <select id="getImagesByProducerId" resultMap="ImageResult">
+      	SELECT * FROM producers_images
+        WHERE producer_id = #{producerId}
+     </select>
+    
+    <update id="updateImage" parameterType="com.kp.mw.db.dbos.ImageDBO">
+        UPDATE producers_images 
+        SET username = #{image.username}, update_time = CURRENT_TIMESTAMP, is_main = #{image.isMain}, commit_Id = #{image.commitId}
+        WHERE id = #{image.id}
+    </update>
+    
+    <delete id="removeImage">
+        DELETE FROM producers_images 
+        WHERE id = #{imageId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+    </delete>
+    
+    <update id="resetProducerIsMainImagesFlag">
+        UPDATE producers_images
+        SET is_main = false, update_time = CURRENT_TIMESTAMP, username = #{username}, commit_Id = #{commitId}
+        WHERE producer_id = #{producerId}
+        AND is_main = true
+        AND id != #{excludeImageId}
+    </update>
+    
+    <select id="getProducerImagesNumber" resultType="Integer">
+        SELECT COUNT(*) 
+        FROM producers_images
+        WHERE producer_id = #{producerId}
+    </select>
+    
+    <select id="getProducerMainImage" resultMap="ImageResult">
+        SELECT * FROM producers_images
+        WHERE id = (SELECT m.id FROM (SELECT id, is_main 
+										FROM producers_images 
+										WHERE producer_id = #{producerId}
+										AND is_main = true
+										UNION SELECT id, is_main 
+										FROM producers_images 
+										WHERE producer_id = #{producerId}
+										AND is_main = false
+										order by is_main DESC
+										LIMIT 1) AS m)
+    </select>
+    
+    <select id="getProducerImagesHistory" resultMap="ImageChangeResultMap">
+        SELECT si.* FROM versioning.producers_images si
+        WHERE si.producer_id = #{producerId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY si.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProducerImagesHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.producers_images si
+        WHERE si.producer_id = #{producerId}
+    </select>
+</mapper>

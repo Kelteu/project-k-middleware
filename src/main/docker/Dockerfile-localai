@@ -1,0 +1,2 @@
+#https://github.com/mudler/LocalAI/releases
+FROM quay.io/go-skynet/local-ai:v2.7.0

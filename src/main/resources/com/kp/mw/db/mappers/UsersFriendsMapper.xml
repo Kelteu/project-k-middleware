@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.UsersFriendsMapper">
+    <resultMap id="UserFriendResultMap" type="com.kp.mw.db.dbos.UserFriendDBO">
+        <id property="id" column="id"/>
+        <result property="userId1" column="user_id_1"/>
+        <result property="userId2" column="user_id_2"/>
+        <result property="username1" column="username1"/>
+        <result property="username2" column="username2"/>
+        <result property="status" column="status"/>
+        <result property="message" column="message"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+     </resultMap>
+     
+     <insert id="createUserFriend" parameterType="com.kp.mw.db.dbos.UserFriendDBO">
+        INSERT INTO users.users_friends (id, user_id_1, user_id_2, creation_time, update_time, status, message)
+        VALUES (#{userFriend.id}, #{userFriend.userId1}, #{userFriend.userId2}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{userFriend.status}, #{userFriend.message})
+     </insert>
+     
+     <update id="updateUserFriend">
+        UPDATE users.users_friends 
+        SET status = #{status}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+     </update>
+     
+      <select id="getUserFriendById" resultMap="UserFriendResultMap">
+        SELECT uf.*,
+               u1.username AS username1,
+               u2.username AS username2
+        FROM users.users_friends uf
+        LEFT JOIN users.users u1 ON u1.id = uf.user_id_1
+        LEFT JOIN users.users u2 ON u2.id = uf.user_id_2
+        WHERE uf.id = #{id}
+     </select>
+     
+     <select id="getUserFriendsByUserId" resultMap="UserFriendResultMap">
+        SELECT uf.*,
+               u1.username AS username1,
+               u2.username AS username2
+        FROM users.users_friends uf
+        LEFT JOIN users.users u1 ON u1.id = uf.user_id_1
+        LEFT JOIN users.users u2 ON u2.id = uf.user_id_2
+        WHERE (uf.user_id_1 = #{userId} OR uf.user_id_2 = #{userId})
+        <if test="status != null">
+        	AND uf.status = #{status} 
+        </if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND ((u1.username != #{ignoreUsername} AND u1.username LIKE #{pattern}) OR (u2.username != #{ignoreUsername} AND u2.username LIKE #{pattern}))
+        </if>
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY uf.creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getUserFriendsCount" resultType="Integer">
+        SELECT count(uf.*) FROM users.users_friends uf
+        LEFT JOIN users.users u1 ON u1.id = uf.user_id_1
+        LEFT JOIN users.users u2 ON u2.id = uf.user_id_2
+        WHERE (uf.user_id_1 = #{userId} OR uf.user_id_2 = #{userId})
+        <if test="status != null">
+        	AND uf.status = #{status} 
+        </if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND ((u1.username != #{ignoreUsername} AND u1.username LIKE #{pattern}) OR (u2.username != #{ignoreUsername} AND u2.username LIKE #{pattern}))
+        </if>
+     </select>
+     
+     <select id="getUserFriendsByUsersIds" resultMap="UserFriendResultMap">
+        SELECT uf.*,
+               u1.username AS username1,
+               u2.username AS username2
+        FROM users.users_friends uf
+        LEFT JOIN users.users u1 ON u1.id = uf.user_id_1
+        LEFT JOIN users.users u2 ON u2.id = uf.user_id_2
+        WHERE (uf.user_id_1 = #{userId1} AND uf.user_id_2 = #{userId2})
+        OR (uf.user_id_2 = #{userId1} AND uf.user_id_1 = #{userId2})
+     </select>
+
+     <delete id="removeUserFriend">
+        DELETE FROM users.users_friends 
+        WHERE id = #{id}
+     </delete>
+     
+      <select id="areUsersFriends" resultType="Boolean">
+      	SELECT EXISTS(SELECT * FROM users.users_friends
+			WHERE (user_id_1 = #{user1Id} AND user_id_2 = #{user2Id}) OR (user_id_1 = #{user2Id} AND user_id_2 = #{user1Id}))
+      </select>
+</mapper>

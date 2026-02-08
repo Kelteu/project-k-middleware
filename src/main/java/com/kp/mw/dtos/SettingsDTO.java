@@ -1,0 +1,103 @@
+package com.kp.mw.dtos;
+
+import java.util.List;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@ToString
+public class SettingsDTO {
+    String webPage;
+    Integer minAllowedAge;
+    Integer maxAllowedAge;
+    String usernamePattern;
+    String emailPattern;
+    String passwordPattern;
+    Integer productTitleMaxLength;
+    Integer productDescriptionMaxLength;
+    Integer productInstructionsMaxLength;
+    Integer modelMaxLength;
+    Integer upcMaxLength;
+    Integer isbnMaxLength;
+    Integer skuMaxLength;
+    Integer labelMaxLength;
+    Integer tagMaxLength;
+    Integer contentMaxLength;
+    Integer brandMaxLength;
+    Integer storeBrandMaxLength;
+    Integer nutrientMaxLength;
+    Integer maxProductImages;
+    Integer maxStoreImages;
+    Integer aisleMaxLength;
+    Integer taxNameMaxLength;
+    Integer storeNameMaxLength;
+    Integer storeAddressMaxLength;
+    Integer storePhoneMaxLength;
+    Integer storeLinkMaxLength;
+    Integer producerNameMaxLength;
+    Integer producerAddressMaxLength;
+    Integer producerPhoneMaxLength;
+    Integer producerLinkMaxLength;
+    Integer emailMaxLength;
+    Integer commentMaxLength;
+    Integer replyMaxDepth;
+    Integer translationMaxLength;
+    Integer ratingMessageMaxLength;
+    String landingVideoLink;
+    List<String> trainingVideosLinks;
+    List<String> shortVideosLinks;
+    String issuesLink;
+    String githubLink;
+    String playstoreLink;
+    String appstoreLink;
+    String youtubeLink;
+    String facebookLink;
+    String twitterLink;
+    String tiktokLink;
+    String linksIdentifier;
+    Integer defaultSearchDistanceKm;
+    Integer adTitleMaxLength;
+    Integer adLinkMaxLength;
+    Integer maxStoreAreaSm;
+    Integer linkMaxLength;
+    Integer commitMessageMaxLength;
+    Integer dimensionMaxLength;
+    List<String> notSupportedImageTypes;
+    Integer maxImageSizeBytes;
+    Integer listNameMaxLength;
+    String stripePublicKey;
+    String defaultCurrency;
+    List<String> allowedExchangeCurrencies;
+    List<String> zeroDecimalCurrencies;
+    List<String> threeDecimalCurrencies;
+    List<String> allDecimalCurrencies;
+    String tilesUrl;
+    String routingUrl;
+    String googleMapsUrl;
+    Integer reportMessageMaxLength;
+    // values below will be populated based on nginx geoip results
+    Double dLat;
+    Double dLng;
+    String dCountry;
+    String dRegion;
+    String dLanguage;
+    Long totalProducts;
+    Long totalLocations;
+    Long totalStores;
+    Long totalUsers;
+    String whatsappUrl;
+    Integer maxProducerImages;
+    Double minimumTransactionValue;
+    Double maximumTransactionValue;
+    Boolean infiniteSearch;
+    // prices
+    Double adViewP;
+    Double adClickP;
+    Double iosMultiplier;
+    String donateUrl;
+    String addAdUrl;
+    Boolean enableGoogleOauth;
+}

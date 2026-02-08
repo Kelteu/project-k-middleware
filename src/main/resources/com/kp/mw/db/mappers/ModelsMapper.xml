@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ModelsMapper">
+    <resultMap id="ModelResultMap" type="com.kp.mw.db.dbos.ModelDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="model" column="model"/>
+     </resultMap>
+     
+     <resultMap id="ModelChangeResultMap" type="com.kp.mw.dtos.ModelChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="model" column="model"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <insert id="createModel" parameterType="com.kp.mw.db.dbos.ModelDBO">
+        INSERT INTO models (id, username, creation_time, model, commit_id)
+        VALUES (#{model.id}, #{model.username}, CURRENT_TIMESTAMP, #{model.model}, #{model.commitId})
+     </insert>
+     
+     <update id="updateModel" parameterType="com.kp.mw.db.dbos.ModelDBO">
+        UPDATE models 
+        SET username = #{model.username}, update_time = CURRENT_TIMESTAMP, model = #{model.model}, commit_id = #{model.commitId}
+        WHERE id = #{model.id}
+     </update>
+     
+      <select id="getModelById" resultMap="ModelResultMap">
+        SELECT * FROM models
+        WHERE id = #{modelId}
+     </select>
+     
+     <select id="getModelByValue" resultMap="ModelResultMap">
+        SELECT * FROM models
+        WHERE model = #{value}
+     </select>
+
+     <select id="getProductModels" resultMap="ModelResultMap">
+        SELECT u.id, u.model, ps.username, ps.creation_time FROM models u
+        JOIN products_models ps ON ps.model_id = u.id
+        WHERE ps.product_id = #{productId}
+     </select>
+     
+     <select id="getModels" resultMap="ModelResultMap">
+        SELECT * FROM models
+        WHERE 1=1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND model ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(model)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getModelsCount" resultType="Integer">
+        SELECT count(*) FROM models
+        WHERE 1=1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND model ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addModelToProduct">
+        INSERT INTO products_models (model_id, product_id, username, creation_time, commit_id)
+        VALUES (#{modelId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_models_product_id_model_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeModelFromProduct">
+        DELETE FROM products_models
+        WHERE model_id = #{modelId}
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductModelsHistory" resultMap="ModelChangeResultMap">
+        SELECT ps.*, s.model FROM versioning.products_models ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.models sr WHERE sr.id = ps.model_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY ps.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductModelsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_models ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.models sr WHERE sr.id = ps.model_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+    </select>
+</mapper>

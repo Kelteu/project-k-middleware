@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.CurrenciesMapper">
+	<resultMap id="CurrencyResultMap" type="com.kp.mw.db.dbos.CurrencyDBO">
+        <result property="name" column="name"/>
+        <result property="value" column="value"/>
+        <result property="updateTime" column="update_time"/>
+     </resultMap>
+     
+      <insert id="createCurrency">
+        INSERT INTO currencies (name, value, update_time)
+        VALUES (#{name}, #{value}, CURRENT_TIMESTAMP)
+        ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value, update_time = CURRENT_TIMESTAMP
+     </insert>
+     
+     <select id="getCurrency" resultMap="CurrencyResultMap">
+      	SELECT * FROM currencies
+        WHERE name = #{name}
+     </select>
+     
+     <select id="getCurrencyLastUpdated" resultMap="CurrencyResultMap">
+      	SELECT * FROM currencies
+        ORDER BY update_time DESC
+        LIMIT 1;
+     </select>
+     
+     <select id="getCurrencies" resultMap="CurrencyResultMap">
+      	SELECT * FROM currencies
+     </select>
+</mapper>

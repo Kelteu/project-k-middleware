@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.StoresMapper">
+	<resultMap id="StoreResultMap" type="com.kp.mw.db.dbos.StoreDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="phone1" column="phone1"/>
+        <result property="phone2" column="phone2"/>
+        <result property="phone3" column="phone3"/>
+        <result property="link1" column="link1"/>
+        <result property="link2" column="link2"/>
+        <result property="link3" column="link3"/>
+        <result property="video1" column="video1"/>
+        <result property="video2" column="video2"/>
+        <result property="video3" column="video3"/>
+        <result property="openingHours" column="opening_hours"/>
+        <result property="areaCovered" column="area_covered"/>
+        <result property="maxLatitude" column="max_latitude"/>
+        <result property="minLatitude" column="min_latitude"/>
+        <result property="maxLongitude" column="max_longitude"/>
+        <result property="minLongitude" column="min_longitude"/>
+        <result property="rating" column="rating"/>
+        <result property="permanentlyClosed" column="permanently_closed"/>
+        <result property="action" column="action"/>
+        <result property="onlineStore" column="online_store"/>
+        <result property="email" column="email"/>
+        <result property="whatsapp" column="whatsapp"/>
+        <result property="brand" column="brand"/>
+        <result property="countryCode" column="country_code"/>
+        <result property="commitId" column="commit_id"/>
+        <result property="osmPlaceId" column="osm_place_id"/>
+    </resultMap>
+    
+    <resultMap id="StoreVersioningResultMap" type="com.kp.mw.db.dbos.StoreVersioningDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="phone1" column="phone1"/>
+        <result property="phone2" column="phone2"/>
+        <result property="phone3" column="phone3"/>
+        <result property="link1" column="link1"/>
+        <result property="link2" column="link2"/>
+        <result property="link3" column="link3"/>
+        <result property="video1" column="video1"/>
+        <result property="video2" column="video2"/>
+        <result property="video3" column="video3"/>
+        <result property="openingHours" column="opening_hours"/>
+        <result property="areaCovered" column="area_covered"/>
+        <result property="maxLatitude" column="max_latitude"/>
+        <result property="minLatitude" column="min_latitude"/>
+        <result property="maxLongitude" column="max_longitude"/>
+        <result property="minLongitude" column="min_longitude"/>
+        <result property="permanentlyClosed" column="permanently_closed"/>
+        <result property="action" column="action"/>
+        <result property="onlineStore" column="online_store"/>
+        <result property="email" column="email"/>
+        <result property="whatsapp" column="whatsapp"/>
+        <result property="brand" column="brand"/>
+        <result property="countryCode" column="country_code"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+
+    <select id="getStoreById" resultMap="StoreResultMap">
+        SELECT * FROM stores
+        WHERE id = #{storeId}
+    </select>
+
+	<insert id="createStore" parameterType="com.kp.mw.db.dbos.StoreDBO">
+        INSERT INTO stores (id, username, creation_time, update_time, name, address, opening_hours, max_latitude, min_latitude, link1, link2, link3, phone1, phone2, phone3,
+         max_longitude, min_longitude, area_covered, permanently_closed, online_store, email, video1, video2, video3, whatsapp, brand, country_code, commit_id, osm_place_id)                             
+        VALUES (#{store.id}, #{store.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{store.name}, #{store.address}, #{store.openingHours}, #{store.maxLatitude},
+         #{store.minLatitude}, #{store.link1}, #{store.link2}, #{store.link3}, #{store.phone1}, #{store.phone2}, #{store.phone3}, #{store.maxLongitude}, #{store.minLongitude},
+         #{store.areaCovered}, #{store.permanentlyClosed}, #{store.onlineStore}, #{store.email}, #{store.video1}, #{store.video2}, #{store.video3}, #{store.whatsapp},
+          #{store.brand}, #{store.countryCode}, #{store.commitId}, #{store.osmPlaceId})
+          ON CONFLICT ON CONSTRAINT osm_place_id_unique_key 
+		DO NOTHING;
+    </insert>
+    
+    <update id="updateStore" parameterType="com.kp.mw.db.dbos.StoreDBO">
+        UPDATE stores 
+        SET username = #{store.username}, update_time = CURRENT_TIMESTAMP, name = #{store.name}, address = #{store.address}, opening_hours = #{store.openingHours},
+         max_latitude = #{store.maxLatitude}, min_latitude = #{store.minLatitude}, link1 = #{store.link1}, link2 = #{store.link2}, link3 = #{store.link3},
+          phone1 = #{store.phone1}, phone2 = #{store.phone2}, phone3 = #{store.phone3}, max_longitude = #{store.maxLongitude}, min_longitude = #{store.minLongitude},
+           area_covered = #{store.areaCovered}, permanently_closed = #{store.permanentlyClosed}, online_store = #{store.onlineStore}, email = #{store.email},
+           video1 = #{store.video1}, video2 = #{store.video2}, video3 = #{store.video3}, whatsapp = #{store.whatsapp}, brand = #{store.brand},
+           country_code = #{store.countryCode}, commit_id = #{store.commitId} , osm_place_id = #{store.osmPlaceId}
+        WHERE id = #{store.id}
+    </update>
+    
+    <delete id="deleteStore">
+        DELETE FROM stores 
+        WHERE id = #{storeId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+    </delete>
+    
+    <select id="getOnlineStores" resultMap="StoreResultMap">
+    	SELECT * FROM stores
+        WHERE online_store = true
+        <if test="brand != null">AND brand ILIKE #{brand}</if>
+        <if test="country != null">AND country_code ILIKE #{country}</if>
+        <if test="name != null">AND name ILIKE #{name}</if>
+    </select>
+    
+    <select id="getStoresByBrandAndCountry" resultMap="StoreResultMap">
+    	SELECT * FROM stores
+        WHERE brand ILIKE #{brand}
+        AND  country_code ILIKE #{country}
+    </select>
+    
+    <select id="getStores" resultMap="StoreResultMap">
+        SELECT * FROM stores
+        WHERE 1 = 1
+        <if test="isOnline != null">AND online_store = #{isOnline}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND name ILIKE #{pattern}
+        </if>
+        <choose>
+           <when test="sort != null">
+               ORDER BY ${sort}
+           </when>
+           <otherwise>ORDER BY length(name)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getStoresCount" resultType="Integer">
+        SELECT count(*) FROM stores
+        WHERE 1 = 1
+        <if test="isOnline != null">AND online_store = #{isOnline}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND (name ILIKE #{pattern} OR address ILIKE #{pattern})
+        </if>
+    </select>
+    
+    <select id="getActiveStoresAtLocation" resultMap="StoreResultMap">
+        SELECT * FROM stores
+        WHERE #{latitude} &lt;= max_latitude
+        AND #{latitude} &gt;=  min_latitude
+        AND #{longitude} &lt;= max_longitude
+        AND #{longitude} &gt;=  min_longitude
+   		AND permanently_closed = false
+    </select>
+    
+    <select id="getStoreProductCount" resultType="Integer">
+        SELECT COUNT(*)
+		FROM products_locations 
+		WHERE store_id = #{storeId};
+	</select>
+	
+	<select id="getStoresInArea" resultMap="StoreResultMap">
+        SELECT * FROM stores 
+		WHERE ((max_latitude &lt;= #{maxLatitude} AND max_latitude &gt;= #{minLatitude})
+		OR (min_latitude &lt;= #{maxLatitude} AND min_latitude &gt;= #{minLatitude}))
+		AND ((max_longitude &lt;= #{maxLongitude} AND max_longitude &gt;= #{minLongitude})
+		OR (min_longitude &lt;= #{maxLongitude} AND min_longitude &gt;= #{minLongitude}))
+	</select>
+	
+	<select id="getStoreChangeHistory" resultMap="StoreVersioningResultMap">
+        SELECT * FROM versioning.stores
+        WHERE id = #{storeId}
+       	<foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getStoreChangeHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.stores
+        WHERE id = #{storeId}
+        <foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+    </select>
+    
+    <select id="getStoresBy" resultMap="StoreResultMap">
+        SELECT * FROM stores
+        WHERE 1=1
+        <if test="name != null">
+        	<bind name="pattern" value="'%' + name + '%'" />
+        		AND (name ILIKE #{pattern} OR address ILIKE #{pattern} OR brand ILIKE #{pattern})
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <when test="name != null">
+                  ORDER BY length(name)
+            </when>
+            <otherwise></otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getStoresByCount" resultType="Integer">
+        SELECT count(*) FROM stores
+        WHERE 1=1
+        <if test="name != null">
+        	<bind name="pattern" value="'%' + name + '%'" />
+        		AND (name ILIKE #{pattern} OR address ILIKE #{pattern} OR brand ILIKE #{pattern})
+        </if>
+     </select>
+     
+      <select id="getStoresBrands" resultType="String">
+        SELECT DISTINCT brand, length(brand) FROM stores
+        WHERE brand IS NOT NULL
+        <if test="brand != null">
+        	<bind name="pattern" value="'%' + brand + '%'" />
+        		AND brand ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <when test="brand != null">
+                  ORDER BY length(brand)
+            </when>
+            <otherwise></otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getStoresBrandsCount" resultType="Integer">
+        SELECT count(DISTINCT brand) FROM stores
+        WHERE brand IS NOT NULL
+        <if test="brand != null">
+        	<bind name="pattern" value="'%' + brand + '%'" />
+        		AND brand ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <select id="getStoresBrandsList" resultType="String">
+     	SELECT DISTINCT brand 
+     	FROM stores
+     	<if test="country != null">
+     		WHERE country_code = #{country}
+     	</if>
+     </select>
+     
+     <select id="getRandomStoreIds" resultType="java.util.UUID">
+     	SELECT id 
+     	FROM stores
+     	WHERE random() &lt; 0.1
+     	<if test="country != null">
+     		AND country_code = #{country}
+     	</if>
+     	<if test="brand != null">
+     		AND brand = #{brand}
+     	</if>
+     	LIMIT 5;
+     </select>
+    
+</mapper>

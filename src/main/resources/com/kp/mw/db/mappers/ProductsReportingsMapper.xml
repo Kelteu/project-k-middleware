@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsReportingsMapper">
+    <resultMap id="ProductReportResultMap" type="com.kp.mw.db.dbos.ProductReportDBO">
+        <id property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="reporter" column="reporter"/>
+        <result property="message" column="message"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="isResolved" column="is_resolved"/>
+        <result property="resolvedMessage" column="resolved_message"/>
+        <result property="resolvedBy" column="resolved_by"/>
+     </resultMap>
+
+     <select id="getReportsByProductId" resultMap="ProductReportResultMap">
+        SELECT * FROM products_reportings
+        WHERE product_id= #{productId}
+     </select>
+     
+     <select id="getReportsByReporter" resultMap="ProductReportResultMap">
+        SELECT * FROM products_reportings
+        WHERE reporter= #{reporter}
+     </select>
+     
+     <select id="getReportsByResolver" resultMap="ProductReportResultMap">
+        SELECT * FROM products_reportings
+        WHERE resolved_by= #{resolver}
+     </select>
+     
+     <select id="getUnresolvedReports" resultMap="ProductReportResultMap">
+        SELECT * FROM products_reportings
+        WHERE is_resolved= FALSE
+     </select>
+     
+     <insert id="createProductReport">
+        INSERT INTO products_reportings (id, product_id, reporter, message, creation_time, update_time)
+        VALUES (#{report.id}, #{report.productId}, #{report.reporter}, #{report.message}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <update id="resolveProductReport">
+     	UPDATE products_reportings SET is_resolved = #{resolvedStatus}, resolved_message= #{resolvedMessage}, resolved_by = #{resolvedBy}, update_time = CURRENT_TIMESTAMP
+     	WHERE id = #{reportId}
+     </update>
+     
+      <update id="moveProductReportsToOtherProduct">
+     	UPDATE products_reportings
+     	SET product_id = #{targetProductId}
+     	WHERE product_id = #{sourceProductId}
+     </update>
+     
+</mapper>

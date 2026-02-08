@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.SearchUpdatesMapper">
+	<resultMap id="SearchUpdateResultMap" type="com.kp.mw.db.dbos.SearchUpdateDBO">
+	 	<id property="id" column="id"/>
+	 	<result property="productId" column="product_id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+    </resultMap>
+    
+    <select id="getOldestSearchUpdate" resultMap="SearchUpdateResultMap">
+        SELECT * FROM search_updates
+        WHERE creation_time &lt;=  NOW() - INTERVAL '6 minutes'
+        AND product_id NOT IN (SELECT product_id FROM translation_updates)
+        ORDER BY creation_time ASC
+        LIMIT 1
+    </select>
+    
+    <select id="getOldestSearchUpdates" resultMap="SearchUpdateResultMap">
+        SELECT * FROM search_updates
+        WHERE creation_time &lt;=  NOW() - INTERVAL '6 minutes'
+        AND product_id NOT IN (SELECT product_id FROM translation_updates)
+        <if test="random != null">OFFSET floor(random() * #{random})</if>
+        <if test="limit != null">LIMIT #{limit}</if>
+    </select>
+    
+    <insert id="createSearchUpdate" parameterType="com.kp.mw.db.dbos.SearchUpdateDBO">
+        INSERT INTO search_updates (id, product_id, username, creation_time)                             
+        VALUES (#{update.id}, #{update.productId}, #{update.username}, CURRENT_TIMESTAMP)
+        ON CONFLICT (product_id) DO NOTHING
+    </insert>
+    
+     <delete id="removeSearchUpdate">
+        DELETE FROM search_updates 
+        WHERE id = #{id}
+     </delete>
+
+</mapper>

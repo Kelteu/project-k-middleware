@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.CouponsMapper">
+    <resultMap id="CouponResultMap" type="com.kp.mw.db.dbos.CouponDBO">
+        <id property="id" column="id"/>
+        <result property="key" column="key"/>
+        <result property="username" column="username"/>
+        <result property="credits" column="credits"/>
+        <result property="plan" column="plan"/>
+        <result property="isActive" column="is_active"/>
+        <result property="description" column="description"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+     </resultMap>
+
+     <insert id="createCoupon">
+        INSERT INTO coupons (id, key, username, credits, plan, is_active, description, creation_time, update_time)
+        VALUES (#{coupon.id}, #{coupon.key}, #{coupon.username}, #{coupon.credits}, #{coupon.plan}, #{coupon.isActive}, #{coupon.description}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <select id="getCouponById" resultMap="CouponResultMap">
+        SELECT * FROM coupons
+        WHERE id = #{couponId}
+     </select>
+     
+     <select id="getCouponByKey" resultMap="CouponResultMap">
+        SELECT * FROM coupons
+        WHERE key = #{key}
+     </select>
+     
+     <update id="updateCoupon">
+     	UPDATE coupons
+     	SET username = #{coupon.username}, credits = #{coupon.credits}, plan = #{coupon.plan}, is_active = #{coupon.isActive}, update_time = CURRENT_TIMESTAMP
+     	WHERE id = #{coupon.id}
+     </update>
+     
+     <delete id="removeCoupon">
+        DELETE FROM coupons
+        WHERE id = #{couponId}
+     </delete>
+     
+     <select id="getCoupons" resultMap="CouponResultMap">
+        SELECT * FROM coupons
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getCouponsCount" resultType="Integer">
+        SELECT count(*) FROM coupons
+     </select>
+    
+</mapper>

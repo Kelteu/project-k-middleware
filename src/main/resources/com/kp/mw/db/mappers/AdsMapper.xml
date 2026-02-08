@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.AdsMapper">
+    <resultMap id="AdResultMap" type="com.kp.mw.db.dbos.AdDBO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="imageRelativeLocation" column="image_relative_location"/>
+        <result property="forwardLink" column="forward_link"/>
+        <result property="title" column="title"/>
+        <result property="viewsNumber" column="views_number"/>
+        <result property="clicksNumber" column="clicks_number"/>
+        <result property="locale" column="locale"/>
+        <result property="isActive" column="is_active"/>
+        <result property="isValid" column="is_valid"/>
+        <result property="areaCovered" column="area_covered"/>
+        <result property="creditAvailable" column="credit_available"/>
+        <result property="maxLatitude" column="max_latitude"/>
+        <result property="minLatitude" column="min_latitude"/>
+        <result property="maxLongitude" column="max_longitude"/>
+        <result property="minLongitude" column="min_longitude"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="status" column="status"/>
+        <result property="reviewerMessage" column="reviewer_message"/>
+        <result property="reviewer" column="reviewer"/>
+        <result property="reviewTime" column="review_time"/>
+     </resultMap>
+     
+     <resultMap id="AdStatResultMap" type="com.kp.mw.dtos.AdStatsDTO">
+        <id property="id" column="id"/>
+        <result property="adId" column="ad_id"/>
+        <result property="isClick" column="is_click"/>
+        <result property="sex" column="sex"/>
+        <result property="ageGroup" column="age_group"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="AdStatCountMap" type="com.kp.mw.dtos.AdStatsCountDTO">
+        <result property="ageGroup" column="age_group"/>
+        <result property="sex" column="sex"/>
+        <result property="isClick" column="is_click"/>
+        <result property="count" column="count"/>
+     </resultMap>
+
+     <select id="getAdById" resultMap="AdResultMap">
+        SELECT a.* FROM ads.ads a
+        WHERE a.id = #{adId}
+     </select>
+     
+     <select id="getAdByIdAndUserId" resultMap="AdResultMap">
+        SELECT a.* FROM ads.ads a
+        WHERE a.id = #{adId}
+        AND a.user_id = #{userId}
+     </select>
+     
+     <select id="getUserAds" resultMap="AdResultMap">
+        SELECT a.* FROM ads.ads a
+        WHERE a.user_id = #{userId}
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getUserAdsCount" resultType="Integer">
+        SELECT count(*) FROM ads.ads a
+        WHERE a.user_id = #{userId}
+     </select>
+     
+     <insert id="createAd">
+        INSERT INTO ads.ads (id, user_id, image_relative_location, forward_link, title, locale, is_active, area_covered, max_latitude, min_latitude, max_longitude, min_longitude, status, creation_time, update_time)
+        VALUES (#{ad.id}, #{ad.userId}, #{ad.imageRelativeLocation}, #{ad.forwardLink}, #{ad.title}, #{ad.locale}, #{ad.isActive}, #{ad.areaCovered}, #{ad.maxLatitude}, #{ad.minLatitude}, #{ad.maxLongitude}, #{ad.minLongitude}, #{ad.status}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <insert id="updateAd">
+     	UPDATE ads.ads
+        SET forward_link = #{ad.forwardLink}, image_relative_location = #{ad.imageRelativeLocation}, update_time = CURRENT_TIMESTAMP, is_active = #{ad.isActive}, title = #{ad.title},
+         locale = #{ad.locale}, area_covered = #{ad.areaCovered}, max_latitude = #{ad.maxLatitude}, min_latitude = #{ad.minLatitude}, max_longitude = #{ad.maxLongitude},
+          min_longitude = #{ad.minLongitude}, status = #{ad.status}
+        WHERE id = #{ad.id}
+     </insert>
+     
+     <insert id="createAdStat">
+        INSERT INTO ads.ads_statistics (id, ad_id, latitude, longitude, locale, is_click, sex, age, creation_time, age_group)
+        VALUES (#{adStat.id}, #{adStat.adId}, #{adStat.latitude}, #{adStat.longitude}, #{adStat.locale}, #{adStat.isClick}, #{adStat.sex}, #{adStat.age}, CURRENT_TIMESTAMP, #{adStat.ageGroup})
+     </insert>
+     
+     <update id="updateCreditAndAction">
+     	UPDATE ads.ads
+     	SET credit_available = #{value}
+     	<choose>
+            <when test="isClick">
+                , clicks_number = clicks_number + 1
+            </when>
+            <otherwise>, views_number = views_number + 1</otherwise>
+        </choose>
+     	WHERE id = #{adId}
+     </update>
+     
+     <update id="updateCredit">
+     	UPDATE ads.ads
+     	SET credit_available = #{value}
+     	WHERE id = #{adId}
+     </update>
+     
+     <delete id="removeAd">
+        DELETE FROM ads.ads a
+        WHERE a.id = #{adId}
+     </delete>
+     
+     <select id="getAdsForLocation" resultMap="AdResultMap">
+        SELECT a.* FROM ads.ads a
+        WHERE a.is_active = true
+        AND a.status = 1
+        AND a.credit_available >= 0.1
+        AND a.locale = #{userLocale}
+        AND (a.max_latitude &gt;= #{userLatitude} OR a.max_latitude IS NULL)
+        AND (a.min_latitude &lt;= #{userLatitude} OR a.min_latitude IS NULL)
+        AND (a.max_longitude &gt;= #{userLongitude} OR a.max_longitude IS NULL)
+        AND (a.min_longitude &lt;= #{userLongitude} OR a.min_longitude IS NULL)
+        ORDER BY RANDOM()
+        LIMIT 15;
+     </select>
+     
+     <select id="getAdStats" resultMap="AdStatResultMap">
+        SELECT * FROM ads.ads_statistics
+        WHERE ad_id = #{adId}
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getAdStatsCount" resultType="Integer">
+        SELECT count(*) FROM ads.ads_statistics
+        WHERE ad_id = #{adId}
+     </select>
+     
+     <select id="getAdStatsReport" resultMap="AdStatCountMap">
+        SELECT age_group, sex, is_click, count(*) FROM ads.ads_statistics
+        WHERE ad_id = #{adId}
+        GROUP BY age_group, sex, is_click
+     </select>
+     
+     <select id="getAllAdsForAdmin" resultMap="AdResultMap">
+        SELECT a.* FROM ads.ads a
+        WHERE 1=1
+        <if test="status != null">
+        	AND a.status = #{status}
+        </if>
+        <if test="title != null">
+        	<bind name="pattern" value="'%' + title + '%'" />
+        		AND a.title ILIKE #{pattern}
+        </if>
+        <if test="userId != null">
+        	AND a.user_id = #{userId}
+        </if>
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getAllAdsForAdminCount" resultType="Integer">
+        SELECT count(*) FROM ads.ads a
+        WHERE 1=1
+       <if test="status != null">
+        	AND a.status = #{status}
+        </if>
+        <if test="title != null">
+        	<bind name="pattern" value="'%' + title + '%'" />
+        		AND a.title ILIKE #{pattern}
+        </if>
+        <if test="userId != null">
+        	AND a.user_id = #{userId}
+        </if>
+     </select>
+     
+     <update id="adminReviewAd">
+     	UPDATE ads.ads
+     	SET status = #{status}, reviewer = #{reviewer}, reviewer_message = #{reviewerMessage}, review_time = CURRENT_TIMESTAMP
+     	WHERE id = #{adId}
+     </update>
+</mapper>

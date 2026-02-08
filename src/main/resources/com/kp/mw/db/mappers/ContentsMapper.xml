@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ContentsMapper">
+	<resultMap id="ContentResultMap" type="com.kp.mw.db.dbos.ContentDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+     </resultMap>
+     
+     <resultMap id="ContentChangeResultMap" type="com.kp.mw.dtos.ContentChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <insert id="createContent" parameterType="com.kp.mw.db.dbos.ContentDBO">
+        INSERT INTO contents (id, username, creation_time, update_time, value, locale, key, commit_id)
+        VALUES (#{content.id}, #{content.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{content.value}, #{content.locale}, MD5(#{content.value} || #{content.locale}), #{content.commitId})
+     </insert>
+     
+     <update id="updateContent" parameterType="com.kp.mw.db.dbos.ContentDBO">
+        UPDATE contents 
+        SET username = #{content.username}, update_time = CURRENT_TIMESTAMP, value = #{content.value}, key = MD5(#{content.value} || #{content.locale}) , commit_id = #{content.commitId}
+        WHERE id = #{content.id}
+     </update>
+     
+     <select id="getContent" resultMap="ContentResultMap">
+      	SELECT * FROM contents
+        WHERE id = #{contentId}
+     </select>
+     
+     <select id="getContentByValueAndLocale" resultMap="ContentResultMap">
+        SELECT * FROM contents
+        WHERE value = #{value}
+        AND locale = #{locale}
+     </select>
+
+     <select id="getProductContents" resultMap="ContentResultMap">
+      	SELECT c.id, c.value, c.locale, pc.username, pc.creation_time FROM contents c
+      	JOIN products_contents pc ON pc.content_id = c.id
+        WHERE pc.product_id = #{productId}
+        AND c.locale = #{locale}
+     </select>
+     
+      <select id="getAllProductContents" resultMap="ContentResultMap">
+      	SELECT c.id, c.value, c.locale, pc.username, pc.creation_time FROM contents c
+      	JOIN products_contents pc ON pc.content_id = c.id
+        WHERE pc.product_id = #{productId}
+     </select>
+     
+     <insert id="addContentToProduct">
+        INSERT INTO products_contents (content_id, product_id, username, creation_time, commit_id)
+        VALUES (#{contentId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT DO NOTHING;
+     </insert>
+    
+     <delete id="removeContentFromProduct">
+        DELETE FROM products_contents 
+        WHERE content_id = #{contentId} 
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <delete id="deleteContent">
+        DELETE FROM contents 
+        WHERE id = #{id} 
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getContents" resultMap="ContentResultMap">
+      	SELECT * FROM contents
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+          	    ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(value)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getContentsCount" resultType="Integer">
+      	SELECT count(*) FROM contents
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <select id="getProductContentsHistory" resultMap="ContentChangeResultMap">
+        SELECT pc.*, c.value, c.locale FROM versioning.products_contents pc
+        LEFT JOIN LATERAL (SELECT * FROM versioning.contents co WHERE co.id = pc.content_id limit 1 ) c ON true 
+        WHERE pc.product_id = #{productId}
+        AND c.locale = #{locale}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pc.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductContentsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_contents pc
+        LEFT JOIN LATERAL (SELECT * FROM versioning.contents co WHERE co.id = pc.content_id limit 1 ) c ON true
+        WHERE pc.product_id = #{productId}
+        AND c.locale = #{locale}
+    </select>
+	
+</mapper>

@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProducersMapper">
+	<resultMap id="ProducerResultMap" type="com.kp.mw.db.dbos.ProducerDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="phone1" column="phone1"/>
+        <result property="phone2" column="phone2"/>
+        <result property="phone3" column="phone3"/>
+        <result property="link1" column="link1"/>
+        <result property="link2" column="link2"/>
+        <result property="link3" column="link3"/>
+        <result property="video1" column="video1"/>
+        <result property="video2" column="video2"/>
+        <result property="video3" column="video3"/>
+        <result property="rating" column="rating"/>
+        <result property="permanentlyClosed" column="permanently_closed"/>
+        <result property="action" column="action"/>
+        <result property="email" column="email"/>
+        <result property="whatsapp" column="whatsapp"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+    
+    <resultMap id="ProducerVersioningResultMap" type="com.kp.mw.db.dbos.ProducerVersioningDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="phone1" column="phone1"/>
+        <result property="phone2" column="phone2"/>
+        <result property="phone3" column="phone3"/>
+        <result property="link1" column="link1"/>
+        <result property="link2" column="link2"/>
+        <result property="link3" column="link3"/>
+        <result property="video1" column="video1"/>
+        <result property="video2" column="video2"/>
+        <result property="video3" column="video3"/>
+        <result property="permanentlyClosed" column="permanently_closed"/>
+        <result property="action" column="action"/>
+        <result property="email" column="email"/>
+        <result property="whatsapp" column="whatsapp"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+
+    <select id="getProducerById" resultMap="ProducerResultMap">
+        SELECT * FROM producers
+        WHERE id = #{producerId}
+    </select>
+
+	<insert id="createProducer" parameterType="com.kp.mw.db.dbos.ProducerDBO">
+        INSERT INTO producers (id, username, creation_time, update_time, name, address, link1, link2, link3, phone1, phone2, phone3,
+         permanently_closed, email, video1, video2, video3, whatsapp, commit_id)                             
+        VALUES (#{producer.id}, #{producer.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{producer.name}, #{producer.address}, #{producer.link1}, #{producer.link2}, #{producer.link3},
+         #{producer.phone1}, #{producer.phone2}, #{producer.phone3}, #{producer.permanentlyClosed}, #{producer.email}, #{producer.video1}, #{producer.video2}, #{producer.video3},
+         #{producer.whatsapp}, #{producer.commitId})
+    </insert>
+    
+    <update id="updateProducer" parameterType="com.kp.mw.db.dbos.ProducerDBO">
+        UPDATE producers 
+        SET username = #{producer.username}, update_time = CURRENT_TIMESTAMP, name = #{producer.name}, address = #{producer.address}, link1 = #{producer.link1}, link2 = #{producer.link2}, link3 = #{producer.link3},
+          phone1 = #{producer.phone1}, phone2 = #{producer.phone2}, phone3 = #{producer.phone3}, permanently_closed = #{producer.permanentlyClosed}, email = #{producer.email},
+           video1 = #{producer.video1}, video2 = #{producer.video2}, video3 = #{producer.video3}, whatsapp = #{producer.whatsapp}, commit_id = #{producer.commitId}
+        WHERE id = #{producer.id}
+    </update>
+    
+    <delete id="deleteProducer">
+        DELETE FROM producers 
+        WHERE id = #{producerId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+    </delete>
+    
+    <select id="getProducers" resultMap="ProducerResultMap">
+        SELECT * FROM producers
+        WHERE 1 = 1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+        		AND (name ILIKE #{pattern} OR address ILIKE #{pattern})
+        </if>
+        <choose>
+           <when test="sort != null">
+               ORDER BY ${sort}
+           </when>
+           <otherwise>ORDER BY length(name)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProducersCount" resultType="Integer">
+        SELECT count(*) FROM producers
+        WHERE 1 = 1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+        		AND (name ILIKE #{pattern} OR address ILIKE #{pattern})
+        </if>
+    </select>
+    
+    <select id="getProducerProductCount" resultType="Integer">
+        SELECT COUNT(*)
+		FROM products_producers 
+		WHERE producer_id = #{producerId};
+	</select>
+	
+	<select id="getProducerChangeHistory" resultMap="ProducerVersioningResultMap">
+        SELECT * FROM versioning.producers
+        WHERE id = #{producerId}
+       	<foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProducerChangeHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.producers
+        WHERE id = #{producerId}
+        <foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+    </select>
+    
+    <select id="getProducersBy" resultMap="ProducerResultMap">
+        SELECT * FROM producers
+        WHERE 1=1
+        <if test="name != null">
+            <bind name="pattern" value="'%' + name + '%'" />
+                AND name ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <when test="name != null">
+                  ORDER BY length(name)
+            </when>
+            <otherwise></otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getProducersByCount" resultType="Integer">
+        SELECT count(*) FROM producers
+        WHERE 1=1
+        <if test="name != null">
+            <bind name="pattern" value="'%' + name + '%'" />
+                AND name ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addProducerToProduct">
+        INSERT INTO products_producers (producer_id, product_id, username, creation_time, commit_id)
+        VALUES (#{producerId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_producers_product_id_producer_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeProducerFromProduct">
+        DELETE FROM products_producers 
+        WHERE producer_id = #{producerId} 
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+
+	<select id="getProductProducers" resultMap="ProducerResultMap">
+        SELECT l.* FROM producers l
+        JOIN products_producers pl ON pl.producer_id = l.id
+        WHERE pl.product_id = #{productId}
+     </select>
+
+     <select id="getProductProducersHistory" resultMap="ProducerVersioningResultMap">
+        SELECT pl.*, l.name FROM versioning.products_producers pl
+        LEFT JOIN LATERAL (SELECT * FROM versioning.producers lb WHERE lb.id = pl.producer_id limit 1 ) l ON true 
+        WHERE pl.product_id = #{productId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pl.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductProducersHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_producers pl
+        LEFT JOIN LATERAL (SELECT * FROM versioning.producers lb WHERE lb.id = pl.producer_id limit 1 ) l ON true
+        WHERE pl.product_id = #{productId}
+    </select>
+    
+</mapper>

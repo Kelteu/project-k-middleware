@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.TranslationsMapper">
+    <resultMap id="keyResultMap" type="com.kp.mw.db.dbos.TranslationKeyDBO">
+    	<id property="id" column="id"/>
+        <result property="key" column="key"/>
+        <result property="isDeprecated" column="is_deprecated"/>
+        <result property="isSubobjectKey" column="is_subobject_key"/>
+        <result property="username" column="username"/>
+        <result property="updateTime" column="update_time"/>
+     </resultMap>
+     
+     <resultMap id="translationResultMap" type="com.kp.mw.db.dbos.TranslationDBO">
+    	<id property="id" column="id"/>
+        <result property="keyId" column="key_id"/>
+        <result property="key" column="key"/>
+        <result property="locale" column="locale"/>
+        <result property="text" column="text"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <resultMap id="translationLocalePairsResultMap" type="com.kp.mw.db.dbos.TranslationPairDBO">
+    	<id property="id" column="id"/>
+    	<result property="key" column="key"/>
+    	<result property="isDeprecated" column="is_deprecated"/>
+        <result property="isSubobjectKey" column="is_subobject_key"/>
+        <result property="username" column="username"/>
+        <result property="updateTime" column="update_time"/>
+        
+        <result property="taId" column="ta_id"/>
+        <result property="taLocale" column="ta_locale"/>
+        <result property="taText" column="ta_text"/>
+        <result property="taUsername" column="ta_username"/>
+        <result property="taUpdateTime" column="ta_update_time"/>
+        
+        <result property="tbId" column="tb_id"/>
+        <result property="tbLocale" column="tb_locale"/>
+        <result property="tbText" column="tb_text"/>
+        <result property="tbUsername" column="tb_username"/>
+        <result property="tbUpdateTime" column="tb_update_time"/>
+     </resultMap>
+     
+
+     <insert id="createOrUpdateKey">
+        INSERT INTO translations.translations_keys (id, key, is_deprecated, is_subobject_key, username, update_time)
+        VALUES (#{key.id}, #{key.key}, #{key.isDeprecated}, #{key.isSubobjectKey}, #{key.username}, CURRENT_TIMESTAMP)
+        ON CONFLICT (key) DO UPDATE SET is_deprecated = #{key.isDeprecated}, is_subobject_key = #{key.isSubobjectKey}, username = #{key.username}, update_time = CURRENT_TIMESTAMP;
+     </insert>
+     
+     <select id="getKeyById" resultMap="keyResultMap">
+        SELECT * FROM translations.translations_keys
+        WHERE id = #{id}
+     </select>
+
+     <insert id="createOrUpdateTranslation">
+        INSERT INTO translations.translations (id, key_id, locale, text, username, commit_id, update_time)
+        VALUES (#{translation.id}, #{translation.keyId}, #{translation.locale}, #{translation.text}, #{translation.username}, #{translation.commitId}, CURRENT_TIMESTAMP)
+        ON CONFLICT (key_id, locale) DO UPDATE SET text = #{translation.text}, username = #{translation.username}, commit_id = #{translation.commitId}, update_time = CURRENT_TIMESTAMP;
+     </insert>
+     
+     <select id="getTranslationById" resultMap="translationResultMap">
+        SELECT t.*, tk.key FROM translations.translations t
+        LEFT JOIN translations.translations_keys tk ON tk.id = t.key_id
+        WHERE t.id = #{id}
+     </select>
+
+     <select id="getKeys" resultMap="keyResultMap">
+        SELECT * FROM translations.translations_keys
+        WHERE 1=1
+        <if test="isDeprecated != null">AND is_deprecated = #{isDeprecated}</if>
+        <if test="isSubobjectKey != null">AND is_subobject_key = #{isSubobjectKey}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND key ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY key</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getKeysCount" resultType="Integer">
+        SELECT count(*) FROM translations.translations_keys
+        WHERE 1=1
+        <if test="isDeprecated != null">AND is_deprecated = #{isDeprecated}</if>
+        <if test="isSubobjectKey != null">AND is_subobject_key = #{isSubobjectKey}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND key ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <select id="getTranslations" resultMap="translationResultMap">
+        SELECT t.*, tk.key FROM translations.translations t
+        JOIN translations.translations_keys tk ON tk.id = t.key_id
+        WHERE 1=1
+        <if test="isDeprecated != null">AND tk.is_deprecated = #{isDeprecated}</if>
+        <if test="isSubobjectKey != null">AND tk.is_subobject_key = #{isSubobjectKey}</if>
+        <if test="isUi != null">AND tk.is_ui = #{isUi}</if>
+        <if test="locale != null">AND t.locale = #{locale}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND t.text ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY tk.key</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getTranslationsCount" resultType="Integer">
+        SELECT count(*) FROM translations.translations
+        WHERE 1=1
+        AND text IS NOT NULL
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND text ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <select id="getTranslationsLocalesPairs" resultMap="translationLocalePairsResultMap">
+        SELECT tk.*,
+        	   ta.id AS ta_id,
+        	   ta.locale AS ta_locale,
+        	   ta.text AS ta_text,
+        	   ta.username AS ta_username,
+        	   ta.update_time AS ta_update_time,
+        	   tb.id AS tb_id,
+        	   tb.locale AS tb_locale,
+        	   tb.text AS tb_text,
+        	   tb.username AS tb_username,
+        	   tb.update_time AS tb_update_time 
+       	FROM translations.translations_keys tk
+        LEFT JOIN (SELECT * FROM translations.translations <if test="localeA != null">WHERE locale = #{localeA}</if>) ta on ta.key_id = tk.id
+        LEFT JOIN (SELECT * FROM translations.translations <if test="localeB != null">WHERE locale = #{localeB}</if>) tb on tb.key_id = tk.id
+        WHERE 1=1
+        <if test="isDeprecated != null">AND tk.is_deprecated = #{isDeprecated}</if>
+        <if test="isSubobjectKey != null">AND tk.is_subobject_key = #{isSubobjectKey}</if>
+        <if test="filterA != null or filterB != null" >
+        	AND (
+	        <if test="filterA != null">
+	            <bind name="pattern" value="'%' + filterA + '%'" />
+	                ta.text ILIKE #{pattern}
+	        </if>
+	        <if test="filterA != null and filterB != null">
+	        	OR
+	        </if>
+	        <if test="filterB != null">
+	            <bind name="pattern" value="'%' + filterB + '%'" />
+	                tb.text ILIKE #{pattern}
+	        </if>)
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY tk.key</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getTranslationsLocalesPairsCount" resultType="Integer">
+        SELECT count(*) FROM translations.translations_keys tk
+        LEFT JOIN (SELECT * FROM translations.translations <if test="localeA != null">WHERE locale = #{localeA}</if>) ta on ta.key_id = tk.id
+        LEFT JOIN (SELECT * FROM translations.translations <if test="localeB != null">WHERE locale = #{localeB}</if>) tb on tb.key_id = tk.id
+        WHERE 1=1
+        <if test="isDeprecated != null">AND tk.is_deprecated = #{isDeprecated}</if>
+        <if test="isSubobjectKey != null">AND tk.is_subobject_key = #{isSubobjectKey}</if>
+        <if test="filterA != null or filterB != null" >
+        	AND (
+	        <if test="filterA != null">
+	            <bind name="pattern" value="'%' + filterA + '%'" />
+	                ta.text ILIKE #{pattern}
+	        </if>
+	        <if test="filterA != null and filterB != null">
+	        	OR
+	        </if>
+	        <if test="filterB != null">
+	            <bind name="pattern" value="'%' + filterB + '%'" />
+	                tb.text ILIKE #{pattern}
+	        </if>)
+        </if>
+     </select>
+     
+     <select id="getAvailableLocales" resultType="String">
+        SELECT distinct locale FROM translations.translations WHERE text IS NOT NULL;
+     </select>
+     
+     <select id="getTranslationChangeHistory" resultMap="translationResultMap">
+        SELECT * FROM translationsversioning.translations
+        WHERE key_id = #{keyId}
+        AND locale = #{locale}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getTranslationChangeHistoryCount" resultType="Integer">
+        SELECT count(*) FROM translationsversioning.translations
+        WHERE key_id = #{keyId}
+        AND locale = #{locale}
+    </select>
+    
+     <select id="getTranslationByKeyAndLocale" resultType="String">
+        SELECT t.text, tk.key FROM translations.translations t
+        LEFT JOIN translations.translations_keys tk ON tk.id = t.key_id
+        WHERE tk.key = #{key}
+        AND t.locale = #{locale}
+     </select>
+     
+     <select id="isTranslationLocked" resultType="Boolean">
+        SELECT is_locked FROM translations.translations_keys
+        WHERE id = #{id}
+     </select>
+
+</mapper>

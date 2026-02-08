@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.FixesMapper">
+	<resultMap id="TagResultMap" type="com.kp.mw.db.dbos.TagDBO">
+		<id property="id" column="id"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="LabelResultMap" type="com.kp.mw.db.dbos.LabelDBO">
+		<id property="id" column="id"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+
+     <resultMap id="BrandResultMap" type="com.kp.mw.db.dbos.BrandDBO">
+		<id property="id" column="id"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="ContentResultMap" type="com.kp.mw.db.dbos.ContentDBO">
+		<id property="id" column="id"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="ModelResultMap" type="com.kp.mw.db.dbos.ModelDBO">
+		<id property="id" column="id"/>
+        <result property="model" column="model"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="SkuResultMap" type="com.kp.mw.db.dbos.SkuDBO">
+		<id property="id" column="id"/>
+        <result property="stockKeepingUnit" column="stock_keeping_unit"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="UpcResultMap" type="com.kp.mw.db.dbos.UpcDBO">
+		<id property="id" column="id"/>
+        <result property="upc" column="upc"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="dbActionResultMap" type="com.kp.mw.db.dbos.DBActionDBO">
+        <result property="tableName" column="table_name"/>
+        <result property="operation" column="operation"/>
+        <result property="username" column="username"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+         <result property="status" column="status"/>
+     </resultMap>
+     
+     <resultMap id="ProductDescriptionResultMap" type="com.kp.mw.db.dbos.ProductDescriptionDBO">
+		<id property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="locale" column="locale"/>
+        <result property="description" column="description"/>
+        <result property="shortDescription" column="short_description"/>
+     </resultMap>
+
+     <select id="getTagsCotainingTrailingSpaces" resultMap="TagResultMap">
+      	SELECT * FROM tags
+        WHERE value like '% ' or value like ' %';
+     </select>
+     
+     <select id="getTagEntriesContainingInvalidCharacters" resultMap="TagResultMap">
+     	SELECT * FROM tags
+		WHERE value ~ '[\t\n\r]{1,}';
+	</select>
+     
+     <select id="getEqualTagsIgnoringSpaces" resultMap="TagResultMap">
+      	SELECT * FROM tags
+        WHERE TRIM(value) = #{tag}
+        AND locale = #{locale};
+     </select>
+     
+     <select id="getLongTagEntries" resultMap="TagResultMap">
+      	SELECT * FROM tags
+        WHERE LENGTH(value) &gt;= #{minLength}
+        AND locale = #{locale};
+     </select>
+     
+     <select id="getProductsIdsForTagId" resultType="java.util.UUID">
+      	SELECT product_id FROM products_tags
+        WHERE tag_id = #{tagId};
+     </select>
+
+     <update id="updateProductsTagMapping">
+     	UPDATE products_tags
+     	SET tag_id = #{newTagId}
+     	WHERE tag_id = #{oldTagId}
+     </update>
+     
+     <update id="updateTag">
+     	UPDATE tags
+     	SET value = #{newValue}
+     	WHERE id = #{tagId}
+     	AND locale = #{locale}
+     </update>
+     
+      <delete id="removeTag">
+        DELETE FROM tags
+        WHERE id = #{tagId}
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <select id="getLabelsCotainingTrailingSpaces" resultMap="LabelResultMap">
+      	SELECT * FROM labels
+        WHERE value like '% ' or value like ' %';
+     </select>
+     
+     <select id="getLabelEntriesContainingInvalidCharacters" resultMap="LabelResultMap">
+     	SELECT * FROM labels
+		WHERE value ~ '[\t\n\r]{1,}';
+	</select>
+     
+     <select id="getEqualLabelsIgnoringSpaces" resultMap="LabelResultMap">
+      	SELECT * FROM labels
+        WHERE TRIM(value) = #{label}
+        AND locale = #{locale};
+     </select>
+     
+     <select id="getLongLabelEntries" resultMap="LabelResultMap">
+      	SELECT * FROM labels
+        WHERE LENGTH(value) &gt;= #{minLength}
+        AND locale = #{locale};
+     </select>
+     
+     <select id="getProductsIdsForLabelId" resultType="java.util.UUID">
+      	SELECT product_id FROM products_labels
+        WHERE label_id = #{id};
+     </select>
+     
+     <update id="updateProductsLabelMapping">
+     	UPDATE products_labels
+     	SET label_id = #{newLabelId}
+     	WHERE label_id = #{oldLabelId}
+     </update>
+     
+     <update id="updateLabel">
+     	UPDATE labels
+     	SET value = #{newValue}
+     	WHERE id = #{labelId}
+     	AND locale = #{locale}
+     </update>
+     
+      <delete id="removeLabel">
+        DELETE FROM labels
+        WHERE id = #{labelId}
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <select id="getBrandsCotainingTrailingSpaces" resultMap="BrandResultMap">
+      	SELECT * FROM brands
+        WHERE value like '% ' or value like ' %';
+     </select>
+     
+     <select id="getBrandEntriesContainingInvalidCharacters" resultMap="BrandResultMap">
+     	SELECT * FROM brands
+		WHERE value ~ '[\t\n\r]{1,}';
+	</select>
+     
+     <select id="getEqualBrandsIgnoringSpaces" resultMap="BrandResultMap">
+      	SELECT * FROM brands
+        WHERE TRIM(value) = #{brand}
+        AND locale = #{locale};
+     </select>
+     
+     <update id="updateProductsBrandMapping">
+     	UPDATE products_brands
+     	SET brand_id = #{newBrandId}
+     	WHERE brand_id = #{oldBrandId}
+     </update>
+     
+     <update id="updateBrand">
+     	UPDATE brands
+     	SET value = #{newValue}
+     	WHERE id = #{brandId}
+     	AND locale = #{locale}
+     </update>
+     
+      <delete id="removeBrand">
+        DELETE FROM brands
+        WHERE id = #{brandId}
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <select id="getContentsCotainingTrailingSpaces" resultMap="ContentResultMap">
+      	SELECT * FROM contents
+        WHERE value ~ '^.*?[\s]{1,}$' or value ~ '^[\s]{1,}.*$';
+     </select>
+     
+     <select id="getContentEntriesContainingInvalidCharacters" resultMap="ContentResultMap">
+     	SELECT * FROM contents
+		WHERE value ~ '[\t\n\r]{1,}';
+	</select>
+     
+     <select id="getEqualContentsIgnoringSpaces" resultMap="ContentResultMap">
+      	SELECT * FROM contents
+        WHERE locale = #{locale}
+        AND value ~ CONCAT('^[\s]{0,}',#{content},'[\s]{0,}$');
+     </select>
+     
+     <select id="getLongContentEntries" resultMap="ContentResultMap">
+      	SELECT * FROM contents
+        WHERE LENGTH(value) &gt;= #{minLength}
+        AND locale = #{locale};
+     </select>
+     
+     <select id="getProductsIdsForContentId" resultType="java.util.UUID">
+      	SELECT product_id FROM products_contents
+        WHERE content_id = #{id};
+     </select>
+     
+     <update id="updateProductsContentMapping">
+     	UPDATE products_contents
+     	SET content_id = #{newContentId}
+     	WHERE content_id = #{oldContentId}
+     </update>
+     
+     <update id="updateContent">
+     	UPDATE contents
+     	SET value = #{newValue}
+     	WHERE id = #{contentId}
+     	AND locale = #{locale}
+     </update>
+     
+      <delete id="removeContent">
+        DELETE FROM contents
+        WHERE id = #{contentId}
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <select id="getModelsCotainingTrailingSpaces" resultMap="ModelResultMap">
+      	SELECT * FROM models
+        WHERE model like '% ' or model like ' %';
+     </select>
+     
+     <select id="getEqualModelsIgnoringSpaces" resultMap="ModelResultMap">
+      	SELECT * FROM models
+        WHERE TRIM(model) = #{model}
+     </select>
+     
+     <select id="getModelEntriesContainingInvalidCharacters" resultMap="ModelResultMap">
+     	SELECT * FROM models
+		WHERE model ~ '[\t\n\r]{1,}';
+	</select>
+     
+     <update id="updateProductsModelMapping">
+     	UPDATE products_models
+     	SET model_id = #{newModelId}
+     	WHERE model_id = #{oldModelId}
+     </update>
+     
+     <update id="updateModel">
+     	UPDATE models
+     	SET model = #{newModel}
+     	WHERE id = #{modelId}
+     </update>
+     
+      <delete id="removeModel">
+        DELETE FROM models
+        WHERE id = #{modelId}
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     
+     <select id="getSkusCotainingTrailingSpaces" resultMap="SkuResultMap">
+      	SELECT * FROM skus
+        WHERE stock_keeping_unit ~ '^.*?[\s]{1,}$' or stock_keeping_unit ~ '^[\s]{1,}.*$';
+     </select>
+     
+     <select id="getEqualSkusIgnoringSpaces" resultMap="SkuResultMap">
+      	SELECT * FROM skus
+        WHERE stock_keeping_unit ~ CONCAT('^[\s]{0,}',#{sku},'[\s]{0,}$');
+     </select>
+     
+     <select id="getSkuEntriesContainingInvalidCharacters" resultMap="SkuResultMap">
+     	SELECT * FROM skus
+		WHERE stock_keeping_unit ~ '[\t\n\r]{1,}';
+	</select>
+     
+     <update id="updateProductsSkuMapping">
+     	UPDATE products_skus
+     	SET sku_id = #{newSkuId}
+     	WHERE sku_id = #{oldSkuId}
+     </update>
+     
+     <update id="updateSku">
+     	UPDATE skus
+     	SET stock_keeping_unit = #{newValue}
+     	WHERE id = #{skuId}
+     </update>
+     
+      <delete id="removeSku">
+        DELETE FROM skus
+        WHERE id = #{skuId}
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <select id="getUpcsCotainingTrailingSpaces" resultMap="UpcResultMap">
+      	SELECT * FROM upcs
+        WHERE upc ~ '^.*?[\s]{1,}$' or upc ~ '^[\s]{1,}.*$';
+     </select>
+     
+     <select id="getEqualUpcsIgnoringSpaces" resultMap="UpcResultMap">
+      	SELECT * FROM upcs
+        WHERE upc ~ CONCAT('^[\s]{0,}',#{upc},'[\s]{0,}$');
+     </select>
+     
+     <select id="getUpcEntriesContainingInvalidCharacters" resultMap="UpcResultMap">
+     	SELECT * FROM upcs
+		WHERE upc ~ '[\t\n\r]{1,}';
+	</select>
+     
+     <update id="updateProductsUpcMapping">
+     	UPDATE products_upcs
+     	SET upc_id = #{newUpcId}
+     	WHERE upc_id = #{oldUpcId}
+     </update>
+     
+     <update id="updateUpc">
+     	UPDATE upcs
+     	SET upc = #{newValue}
+     	WHERE id = #{upcId}
+     </update>
+     
+      <delete id="removeUpc">
+        DELETE FROM upcs
+        WHERE id = #{upcId}
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <select id="getRandomTitleMixedUpProductsIds" resultType="java.util.UUID">
+		SELECT * FROM (SELECT DISTINCT product_id FROM products_locations
+		WHERE product_id IN (SELECT id FROM products WHERE link1 IS NOT null))
+		offset random() 
+		limit 100;
+     </select>
+     
+     <select id="getTitleMixedUpProductsIds" resultType="java.util.UUID">
+		SELECT DISTINCT product_id FROM products_locations
+		WHERE product_id IN (SELECT id FROM products WHERE link1 IS NOT null)
+     </select>
+     
+     <delete id="removeLocationByProductIdAndCreationTime">
+        DELETE FROM products_locations
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsLocationByProductIdAndCreationTime">
+        DELETE FROM versioning.products_locations
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+
+     <delete id="removeProductsContentsByProductIdAndCreationTime">
+        DELETE FROM products_contents
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsContnentsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_contents
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsUpcsByProductIdAndCreationTime">
+        DELETE FROM products_upcs
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsUpcsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_upcs
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsBrandsByProductIdAndCreationTime">
+        DELETE FROM products_brands
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsBrandsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_brands
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsSkusByProductIdAndCreationTime">
+        DELETE FROM products_skus
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsSkusByProductIdAndCreationTime">
+        DELETE FROM versioning.products_skus
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+      <delete id="removeProductsModelsByProductIdAndCreationTime">
+        DELETE FROM products_models
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsModelsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_models
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsNutritionFactsByProductIdAndCreationTime">
+        DELETE FROM products_nutrition_facts
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsNutritionFactsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_nutrition_facts
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsCountriesByProductIdAndCreationTime">
+        DELETE FROM products_countries
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsCountriesByProductIdAndCreationTime">
+        DELETE FROM versioning.products_countries
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsSoldInCountriesByProductIdAndCreationTime">
+        DELETE FROM products_sold_in_countries
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsSoldInCountriesByProductIdAndCreationTime">
+        DELETE FROM versioning.products_sold_in_countries
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsTagsByProductIdAndCreationTime">
+        DELETE FROM products_tags
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsTagsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_tags
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsLabelsByProductIdAndCreationTime">
+        DELETE FROM products_labels
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsLabelsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_labels
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsInstructionsByProductIdAndCreationTime">
+        DELETE FROM products_instructions
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsInstructionsByProductIdAndCreationTime">
+        DELETE FROM versioning.products_instructions
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeProductsProducersByProductIdAndCreationTime">
+        DELETE FROM products_producers
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+        OR (false AND 'xusername' = '${xusername}')
+        OR (false AND 'xcommitid' = null)
+     </delete>
+     
+     <delete id="removeVersionsProductsProducersByProductIdAndCreationTime">
+        DELETE FROM versioning.products_producers
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+     <delete id="removeVersionsProductsImagesByProductIdAndCreationTime">
+        DELETE FROM versioning.products_images
+        WHERE product_id = #{productId}
+        AND action = 'DELETE'
+     </delete>
+     
+      <select id="getImagesByProductIdAndCreationTime" resultMap="com.kp.mw.db.mappers.ProductsImagesMapper.ImageResult">
+      	SELECT * FROM products_images
+        WHERE product_id = #{productId}
+        AND creation_time &gt;= '${fromDate}'
+     </select>
+     
+      <select id="getDBAction" resultMap="dbActionResultMap">
+      	SELECT * FROM resources.db_actions
+        WHERE table_name = #{tableName}
+        AND operation = #{operation}
+     </select>
+     <select id="getRunningIndexes" resultType="Integer">
+      	SELECT count(*) 
+      	FROM resources.db_actions 
+      	WHERE status = 'STARTED' 
+      	AND operation = 'REINDEX';
+     </select>
+     
+      <insert id="createDBAction">
+        INSERT INTO resources.db_actions (table_name, operation, status, start_time, end_time, username)
+        VALUES (#{action.tableName}, #{action.operation}, #{action.status}, #{action.startTime}, #{action.endTime}, #{action.username})
+        ON CONFLICT ON CONSTRAINT table_name_key 
+        DO UPDATE SET start_time = EXCLUDED.start_time, end_time = EXCLUDED.end_time, username = EXCLUDED.username, status = EXCLUDED.status;
+     </insert>
+     
+     <update id="updateDBAction">
+     	UPDATE resources.db_actions
+     	SET end_time = #{endTime}, status = #{status}
+     	WHERE table_name = #{tableName}
+     	AND operation = #{operation};
+     </update>
+     
+     <select id="reindexTable">
+     	REINDEX TABLE CONCURRENTLY ${tableName};
+     </select>
+     
+     <delete id="cleanupDuplicateIndexes">
+     	DO $$
+		DECLARE
+		    idx_name text;
+		BEGIN
+		    FOR idx_name IN 
+		        SELECT indexname 
+		        FROM   pg_indexes 
+		        WHERE  schemaname = 'search' 
+		        AND    indexname LIKE '%_ccnew%' 
+		    LOOP
+		        EXECUTE 'DROP INDEX IF EXISTS ' || idx_name;
+		    END LOOP;
+		END $$;
+     </delete>
+     
+     <select id="increaseLockTimeout">
+     	SET lock_timeout=120000;
+     </select>
+     
+     <select id="setQueryTimeout">
+     	SET statement_timeout=15000;
+     </select>
+     
+     <select id="setInfiniteStatementTimeout">
+     	SET statement_timeout=0;
+     </select>
+     
+     <select id="stopRunningQueriesOnLocale" resultType="Boolean">
+	      SELECT pg_terminate_backend(pg_stat_activity.pid)
+		  FROM pg_stat_activity
+		  WHERE pg_stat_activity.state = 'active'
+		  <bind name="pattern" value="'%' + localeQuery + '%'" />
+		      AND pg_stat_activity.query ILIKE #{pattern}
+		  and query_start &lt; current_timestamp;
+	 </select>
+	 
+	 <select id="getProductDescriptionsStartingWithNullBatch" resultMap="ProductDescriptionResultMap">
+     	SELECT * FROM products_descriptions
+     	WHERE description ILIKE 'null%'
+     	LIMIT 100
+     	offset random();
+     </select>
+     
+</mapper>

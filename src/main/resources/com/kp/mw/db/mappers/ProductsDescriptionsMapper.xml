@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsDescriptionsMapper">
+	<resultMap id="ProductDescriptionResultMap" type="com.kp.mw.db.dbos.ProductDescriptionDBO">
+        <id property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="locale" column="locale"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+    </resultMap>
+    
+    <resultMap id="ProductDescriptionChangeResultMap" type="com.kp.mw.dtos.ProductDescriptionChangeDTO">
+        <result property="productId" column="product_id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="locale" column="locale"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+    
+    <insert id="createProductDescription" parameterType="com.kp.mw.db.dbos.ProductDescriptionDBO">
+        INSERT INTO products_descriptions (id, username, creation_time, update_time, product_id, locale, title, description, short_description, commit_id)
+        VALUES (#{pd.id}, #{pd.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{pd.productId}, #{pd.locale}, #{pd.title}, #{pd.description}, #{pd.shortDescription}, #{pd.commitId})
+        ON CONFLICT (product_id, locale) DO UPDATE SET username =  #{pd.username}, title = #{pd.title}, description = #{pd.description}, short_description = #{pd.shortDescription}, update_time = CURRENT_TIMESTAMP
+    </insert>
+    
+    <select id="getProductDescriptionById" resultMap="ProductDescriptionResultMap">
+        SELECT * FROM products_descriptions
+        WHERE id = #{id}
+    </select>
+
+    <select id="getProductDescription" resultMap="ProductDescriptionResultMap">
+        SELECT * FROM products_descriptions
+        WHERE product_id = #{productId}
+        AND locale = #{locale}
+    </select>
+    
+    <select id="getProductDescriptions" resultMap="ProductDescriptionResultMap">
+        SELECT * FROM products_descriptions
+        WHERE product_id = #{productId}
+    </select>
+    
+    <update id="updateProductDescription" parameterType="com.kp.mw.db.dbos.ProductDescriptionDBO">
+        UPDATE products_descriptions 
+        SET username = #{pd.username}, update_time = CURRENT_TIMESTAMP, title = #{pd.title}, description = #{pd.description}, short_description = #{pd.shortDescription}, commit_id = #{pd.commitId}
+        WHERE id = #{pd.id}
+    </update>
+    
+    <select id="getProductDescriptionChangeHistory" resultMap="ProductDescriptionChangeResultMap">
+        SELECT * FROM versioning.products_descriptions
+        WHERE product_id = #{productId}
+        AND locale = #{locale}
+        <foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductDescriptionChangeHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_descriptions
+        WHERE product_id = #{productId}
+        AND locale = #{locale}
+        <foreach item="item" index="index" collection="filterColumns" open="AND (" separator=" OR " close=")" nullable="true">
+        	${item} IS NOT NULL
+    	</foreach>
+    </select>
+    
+    <select id="getDescriptionsByTitle" resultMap="ProductDescriptionResultMap">
+        SELECT * FROM products_descriptions
+        WHERE 1=1
+        <if test="title != null">
+        	<bind name="pattern" value="'%' + title + '%'" />
+        		AND title ILIKE #{pattern}
+        </if>
+        <if test="locale != null">
+        	AND locale = #{locale}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+    
+    <select id="getDescriptionsByTitleCount" resultType="Integer">
+        SELECT count(*) FROM products_descriptions
+        WHERE 1=1
+        <if test="title != null">
+            <bind name="pattern" value="'%' + title + '%'" />
+        		AND title ILIKE #{pattern}
+        </if>
+        <if test="locale != null">
+        	AND locale = #{locale}
+        </if>
+     </select>
+</mapper>

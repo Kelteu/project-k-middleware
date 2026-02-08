@@ -1,0 +1,5 @@
+FROM groonga/pgroonga:4.0.1-debian-16
+
+COPY ./groonga.conf /etc/security/limits.d/groonga.conf
+COPY ./groonga.conf /etc/sysctl.d/groonga.conf
+COPY ./postgresql.conf /etc/security/limits.d/postgresql.conf
