@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.UpcsMapper">
+    <resultMap id="UpcResultMap" type="com.kp.mw.db.dbos.UpcDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="upc" column="upc"/>
+     </resultMap>
+     
+     <resultMap id="UpcChangeResultMap" type="com.kp.mw.dtos.UpcChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="upc" column="upc"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <insert id="createUpc" parameterType="com.kp.mw.db.dbos.UpcDBO">
+        INSERT INTO upcs (id, username, creation_time, upc, commit_id)
+        VALUES (#{upc.id}, #{upc.username}, CURRENT_TIMESTAMP, #{upc.upc}, #{upc.commitId})
+     </insert>
+     
+     <update id="updateUpc" parameterType="com.kp.mw.db.dbos.UpcDBO">
+        UPDATE upcs 
+        SET username = #{upc.username}, update_time = CURRENT_TIMESTAMP, upc = #{upc.upc}, commit_id = #{upc.commitId}
+        WHERE id = #{upc.id}
+     </update>
+     
+      <select id="getUpcById" resultMap="UpcResultMap">
+        SELECT * FROM upcs
+        WHERE id = #{upcId}
+     </select>
+     
+     <select id="getUpcByValue" resultMap="UpcResultMap">
+        SELECT * FROM upcs
+        WHERE upc = #{value}
+     </select>
+
+     <select id="getProductUpcs" resultMap="UpcResultMap">
+        SELECT u.id, u.upc, ps.username, ps.creation_time FROM upcs u
+        JOIN products_upcs ps ON ps.upc_id = u.id
+        WHERE ps.product_id = #{productId}
+     </select>
+     
+     <select id="getUpcs" resultMap="UpcResultMap">
+        SELECT * FROM upcs
+        WHERE 1=1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND upc ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(upc)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getUpcsCount" resultType="Integer">
+        SELECT count(*) FROM upcs
+        WHERE 1=1
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+	           	AND upc ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addUpcToProduct">
+        INSERT INTO products_upcs (upc_id, product_id, username, creation_time, commit_id)
+        VALUES (#{upcId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_upcs_product_id_upc_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeUpcFromProduct">
+        DELETE FROM products_upcs
+        WHERE upc_id = #{upcId}
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductUpcsHistory" resultMap="UpcChangeResultMap">
+        SELECT ps.*, s.upc FROM versioning.products_upcs ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.upcs sr WHERE sr.id = ps.upc_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY ps.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductUpcsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_upcs ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.upcs sr WHERE sr.id = ps.upc_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+    </select>
+</mapper>

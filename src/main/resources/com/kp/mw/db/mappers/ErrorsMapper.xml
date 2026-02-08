@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ErrorsMapper">
+    <resultMap id="ErrorResultMap" type="com.kp.mw.db.dbos.ErrorDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="method" column="method"/>
+        <result property="url" column="url"/>
+        <result property="urlRegex" column="urlRegex"/>
+        <result property="body" column="body"/>
+        <result property="ip" column="ip"/>
+        <result property="signature" column="signature"/>
+        <result property="errorStack" column="error_stack"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <resultMap id="IgnoreErrorResultMap" type="com.kp.mw.db.dbos.IgnoreErrorDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="method" column="method"/>
+        <result property="urlRegex" column="urlRegex"/>
+        <result property="signature" column="signature"/>
+        <result property="creationTime" column="creation_time"/>
+     </resultMap>
+     
+     <insert id="createIgnoreError">
+        INSERT INTO errors.ignorable_errors (id, username, method, urlRegex, signature, creation_time)
+        VALUES (#{error.id}, #{error.username}, #{error.method}, #{error.urlRegex}, #{error.signature}, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <select id="getIgnoreErrors" resultMap="IgnoreErrorResultMap">
+        SELECT ir.* FROM errors.ignorable_errors ir
+     </select>
+
+	<insert id="createError">
+        INSERT INTO errors.errors (id, username, method, url, urlRegex, body, signature, error_stack, error_message, ip, creation_time)
+        VALUES (#{error.id}, #{error.username}, #{error.method}, #{error.url}, #{error.urlRegex}, #{error.body}, #{error.signature}, #{error.errorStack}, #{error.errorMessage}, #{error.ip}, CURRENT_TIMESTAMP)
+     </insert>
+
+     <select id="getErrorByFilter" resultMap="ErrorResultMap">
+        SELECT r.* FROM errors.errors r
+        WHERE 1 = 1 
+        <if test="filter != null">
+        	${filter}
+        </if>
+     </select>
+</mapper>

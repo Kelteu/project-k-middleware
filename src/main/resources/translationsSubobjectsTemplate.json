@@ -1,0 +1,657 @@
+"monthsList": ["monthsList.0", "monthsList.1", "monthsList.2", "monthsList.3", "monthsList.4", "monthsList.5", "monthsList.6", "monthsList.7", "monthsList.8", "monthsList.9", "monthsList.10", "monthsList.11"],
+"routingLocalizationStrings": {
+	"directions": {
+        "N": "routingLocalizationStrings.directions.N",
+        "NE": "routingLocalizationStrings.directions.NE",
+        "E": "routingLocalizationStrings.directions.E",
+        "SE": "routingLocalizationStrings.directions.SE",
+        "S": "routingLocalizationStrings.directions.S",
+        "SW": "routingLocalizationStrings.directions.SW",
+        "W": "routingLocalizationStrings.directions.W",
+        "NW": "routingLocalizationStrings.directions.NW",
+        "SlightRight": "routingLocalizationStrings.directions.SlightRight",
+        "Right": "routingLocalizationStrings.directions.Right",
+        "SharpRight": "routingLocalizationStrings.directions.SharpRight",
+        "SlightLeft": "routingLocalizationStrings.directions.SlightLeft",
+        "Left": "routingLocalizationStrings.directions.Left",
+        "SharpLeft": "routingLocalizationStrings.directions.SharpLeft",
+        "Uturn": "routingLocalizationStrings.directions.Uturn"
+    },
+    "instructions": {
+        "Head": [
+            "routingLocalizationStrings.instructions.Head.0",
+            "routingLocalizationStrings.instructions.Head.1"
+        ],
+        "Continue": [
+            "routingLocalizationStrings.instructions.Continue.0"
+        ],
+        "TurnAround": [
+            "routingLocalizationStrings.instructions.TurnAround.0"
+        ],
+        "WaypointReached": [
+            "routingLocalizationStrings.instructions.WaypointReached.0"
+        ],
+        "Roundabout": [
+            "routingLocalizationStrings.instructions.Roundabout.0",
+            "routingLocalizationStrings.instructions.Roundabout.1"
+        ],
+        "DestinationReached": [
+            "routingLocalizationStrings.instructions.DestinationReached.0"
+        ],
+        "Fork": [
+            "routingLocalizationStrings.instructions.Fork.0",
+            "routingLocalizationStrings.instructions.Fork.1"
+        ],
+        "Merge": [
+            "routingLocalizationStrings.instructions.Merge.0",
+            "routingLocalizationStrings.instructions.Merge.1"
+        ],
+        "OnRamp": [
+            "routingLocalizationStrings.instructions.OnRamp.0",
+            "routingLocalizationStrings.instructions.OnRamp.1"
+        ],
+        "OffRamp": [
+            "routingLocalizationStrings.instructions.OffRamp.0",
+            "routingLocalizationStrings.instructions.OffRamp.1"
+        ],
+        "EndOfRoad": [
+            "routingLocalizationStrings.instructions.EndOfRoad.0",
+            "routingLocalizationStrings.instructions.EndOfRoad.1"
+        ],
+        "Onto": "routingLocalizationStrings.instructions.Onto"
+    },
+    "ui": {
+        "startPlaceholder": "routingLocalizationStrings.ui.startPlaceholder",
+        "viaPlaceholder": "routingLocalizationStrings.ui.viaPlaceholder",
+        "endPlaceholder": "routingLocalizationStrings.ui.endPlaceholder"
+    },
+    "units": {
+        "meters": "routingLocalizationStrings.units.meters",
+        "kilometers": "routingLocalizationStrings.units.kilometers",
+        "yards": "routingLocalizationStrings.units.yards",
+        "miles": "routingLocalizationStrings.units.miles",
+        "hours": "routingLocalizationStrings.units.hours",
+        "minutes": "routingLocalizationStrings.units.minutes",
+        "seconds": "routingLocalizationStrings.units.seconds"
+    }
+},
+"routingStrings": {
+    "supportedCodes": [
+        "generic"
+    ],
+    "instructions": {
+        "generic": {
+            "meta": {
+                "capitalizeFirstLetter": true
+            },
+            "v5": {
+                "constants": {
+                    "ordinalize": {
+                        "1": "routingStrings.instructions.generic.v5.constants.ordinalize.1",
+                        "2": "routingStrings.instructions.generic.v5.constants.ordinalize.2",
+                        "3": "routingStrings.instructions.generic.v5.constants.ordinalize.3",
+                        "4": "routingStrings.instructions.generic.v5.constants.ordinalize.4",
+                        "5": "routingStrings.instructions.generic.v5.constants.ordinalize.5",
+                        "6": "routingStrings.instructions.generic.v5.constants.ordinalize.6",
+                        "7": "routingStrings.instructions.generic.v5.constants.ordinalize.7",
+                        "8": "routingStrings.instructions.generic.v5.constants.ordinalize.8",
+                        "9": "routingStrings.instructions.generic.v5.constants.ordinalize.9",
+                        "10": "routingStrings.instructions.generic.v5.constants.ordinalize.10"
+                    },
+                    "direction": {
+                        "north": "routingStrings.instructions.generic.v5.constants.direction.north",
+                        "northeast": "routingStrings.instructions.generic.v5.constants.direction.northeast",
+                        "east": "routingStrings.instructions.generic.v5.constants.direction.east",
+                        "southeast": "routingStrings.instructions.generic.v5.constants.direction.southeast",
+                        "south": "routingStrings.instructions.generic.v5.constants.direction.south",
+                        "southwest": "routingStrings.instructions.generic.v5.constants.direction.southwest",
+                        "west": "routingStrings.instructions.generic.v5.constants.direction.west",
+                        "northwest": "routingStrings.instructions.generic.v5.constants.direction.northwest"
+                    },
+                    "modifier": {
+                        "left": "routingStrings.instructions.generic.v5.constants.modifier.left",
+                        "right": "routingStrings.instructions.generic.v5.constants.modifier.right",
+                        "sharp left": "routingStrings.instructions.generic.v5.constants.modifier.sharp left",
+                        "sharp right": "routingStrings.instructions.generic.v5.constants.modifier.sharp right",
+                        "slight left": "routingStrings.instructions.generic.v5.constants.modifier.slight left",
+                        "slight right": "routingStrings.instructions.generic.v5.constants.modifier.slight right",
+                        "straight": "routingStrings.instructions.generic.v5.constants.modifier.straight",
+                        "uturn": "routingStrings.instructions.generic.v5.constants.modifier.uturn"
+                    },
+                    "lanes": {
+                        "xo": "routingStrings.instructions.generic.v5.constants.lanes.xo",
+                        "ox": "routingStrings.instructions.generic.v5.constants.lanes.ox",
+                        "xox": "routingStrings.instructions.generic.v5.constants.lanes.xox",
+                        "oxo": "routingStrings.instructions.generic.v5.constants.lanes.oxo"
+                    }
+                },
+                "modes": {
+                    "ferry": {
+                        "default": "routingStrings.instructions.generic.v5.modes.ferry.default",
+                        "name": "routingStrings.instructions.generic.v5.modes.ferry.name",
+                        "destination": "routingStrings.instructions.generic.v5.modes.ferry.destination"
+                    }
+                },
+                "phrase": {
+                    "two linked by distance": "routingStrings.instructions.generic.v5.phrase.two linked by distance",
+                    "two linked": "routingStrings.instructions.generic.v5.phrase.two linked",
+                    "one in distance": "routingStrings.instructions.generic.v5.phrase.one in distance",
+                    "name and ref": "routingStrings.instructions.generic.v5.phrase.name and ref",
+                    "exit with number": "routingStrings.instructions.generic.v5.phrase.exit with number"
+                },
+                "arrive": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.default.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.default.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.default.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.default.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.default.named"
+                    },
+                    "left": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.left.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.left.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.left.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.left.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.left.named"
+                    },
+                    "right": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.right.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.right.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.right.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.right.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.right.named"
+                    },
+                    "sharp left": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.sharp left.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.sharp left.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.sharp left.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.sharp left.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.sharp left.named"
+                    },
+                    "sharp right": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.sharp right.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.sharp right.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.sharp right.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.sharp right.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.sharp right.named"
+                    },
+                    "slight right": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.slight right.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.slight right.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.slight right.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.slight right.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.slight right.named"
+                    },
+                    "slight left": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.slight left.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.slight left.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.slight left.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.slight left.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.slight left.named"
+                    },
+                    "straight": {
+                        "default": "routingStrings.instructions.generic.v5.arrive.straight.default",
+                        "upcoming": "routingStrings.instructions.generic.v5.arrive.straight.upcoming",
+                        "short": "routingStrings.instructions.generic.v5.arrive.straight.short",
+                        "short-upcoming": "routingStrings.instructions.generic.v5.arrive.straight.short-upcoming",
+                        "named": "routingStrings.instructions.generic.v5.arrive.straight.named"
+                    }
+                },
+                "continue": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.continue.default.default",
+                        "name": "routingStrings.instructions.generic.v5.continue.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.continue.default.destination",
+                        "exit": "routingStrings.instructions.generic.v5.continue.default.exit"
+                    },
+                    "straight": {
+                        "default": "routingStrings.instructions.generic.v5.continue.straight.default",
+                        "name": "routingStrings.instructions.generic.v5.continue.straight.name",
+                        "destination": "routingStrings.instructions.generic.v5.continue.straight.destination",
+                        "distance": "routingStrings.instructions.generic.v5.continue.straight.distance",
+                        "namedistance": "routingStrings.instructions.generic.v5.continue.straight.namedistance"
+                    },
+                    "sharp left": {
+                        "default": "routingStrings.instructions.generic.v5.continue.sharp left.default",
+                        "name": "routingStrings.instructions.generic.v5.continue.sharp left.name",
+                        "destination": "routingStrings.instructions.generic.v5.continue.sharp left.destination"
+                    },
+                    "sharp right": {
+                        "default": "routingStrings.instructions.generic.v5.continue.sharp right.default",
+                        "name": "routingStrings.instructions.generic.v5.continue.sharp right.name",
+                        "destination": "routingStrings.instructions.generic.v5.continue.sharp right.destination"
+                    },
+                    "slight left": {
+                        "default": "routingStrings.instructions.generic.v5.continue.slight left.default",
+                        "name": "routingStrings.instructions.generic.v5.continue.slight left.name",
+                        "destination": "routingStrings.instructions.generic.v5.continue.slight left.destination"
+                    },
+                    "slight right": {
+                        "default": "routingStrings.instructions.generic.v5.continue.slight right.default",
+                        "name": "routingStrings.instructions.generic.v5.continue.slight right.name",
+                        "destination": "routingStrings.instructions.generic.v5.continue.slight right.destination"
+                    },
+                    "uturn": {
+                        "default": "routingStrings.instructions.generic.v5.continue.uturn.default",
+                        "name": "routingStrings.instructions.generic.v5.continue.uturn.name",
+                        "destination": "routingStrings.instructions.generic.v5.continue.uturn.destination"
+                    }
+                },
+                "depart": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.depart.default.default",
+                        "name": "routingStrings.instructions.generic.v5.depart.default.name",
+                        "namedistance": "routingStrings.instructions.generic.v5.depart.default.namedistance"
+                    }
+                },
+                "end of road": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.end of road.default.default",
+                        "name": "routingStrings.instructions.generic.v5.end of road.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.end of road.default.destination"
+                    },
+                    "straight": {
+                        "default": "routingStrings.instructions.generic.v5.end of road.straight.default",
+                        "name": "routingStrings.instructions.generic.v5.end of road.straight.name",
+                        "destination": "routingStrings.instructions.generic.v5.end of road.straight.destination"
+                    },
+                    "uturn": {
+                        "default": "routingStrings.instructions.generic.v5.end of road.uturn.default",
+                        "name": "routingStrings.instructions.generic.v5.end of road.uturn.name",
+                        "destination": "routingStrings.instructions.generic.v5.end of road.uturn.destination"
+                    }
+                },
+                "fork": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.fork.default.default",
+                        "name": "routingStrings.instructions.generic.v5.fork.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.fork.default.destination"
+                    },
+                    "slight left": {
+                        "default": "routingStrings.instructions.generic.v5.fork.slight left.default",
+                        "name": "routingStrings.instructions.generic.v5.fork.slight left.name",
+                        "destination": "routingStrings.instructions.generic.v5.fork.slight left.destination"
+                    },
+                    "slight right": {
+                        "default": "routingStrings.instructions.generic.v5.fork.slight right.default",
+                        "name": "routingStrings.instructions.generic.v5.fork.slight right.name",
+                        "destination": "routingStrings.instructions.generic.v5.fork.slight right.destination"
+                    },
+                    "sharp left": {
+                        "default": "routingStrings.instructions.generic.v5.fork.sharp left.default",
+                        "name": "routingStrings.instructions.generic.v5.fork.sharp left.name",
+                        "destination": "routingStrings.instructions.generic.v5.fork.sharp left.destination"
+                    },
+                    "sharp right": {
+                        "default": "routingStrings.instructions.generic.v5.fork.sharp right.default",
+                        "name": "routingStrings.instructions.generic.v5.fork.sharp right.name",
+                        "destination": "routingStrings.instructions.generic.v5.fork.sharp right.destination"
+                    },
+                    "uturn": {
+                        "default": "routingStrings.instructions.generic.v5.fork.uturn.default",
+                        "name": "routingStrings.instructions.generic.v5.fork.uturn.name",
+                        "destination": "routingStrings.instructions.generic.v5.fork.uturn.destination"
+                    }
+                },
+                "merge": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.merge.default.default",
+                        "name": "routingStrings.instructions.generic.v5.merge.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.merge.default.destination"
+                    },
+                    "straight": {
+                        "default": "routingStrings.instructions.generic.v5.merge.straight.default",
+                        "name": "routingStrings.instructions.generic.v5.merge.straight.name",
+                        "destination": "routingStrings.instructions.generic.v5.merge.straight.destination"
+                    },
+                    "slight left": {
+                        "default": "routingStrings.instructions.generic.v5.merge.slight lef.default",
+                        "name": "routingStrings.instructions.generic.v5.merge.slight lef.name",
+                        "destination": "routingStrings.instructions.generic.v5.merge.slight lef.destination"
+                    },
+                    "slight right": {
+                        "default": "routingStrings.instructions.generic.v5.merge.slight right.default",
+                        "name": "routingStrings.instructions.generic.v5.merge.slight right.name",
+                        "destination": "routingStrings.instructions.generic.v5.merge.slight right.destination"
+                    },
+                    "sharp left": {
+                        "default": "routingStrings.instructions.generic.v5.merge.sharp left.default",
+                        "name": "routingStrings.instructions.generic.v5.merge.sharp left.name",
+                        "destination": "routingStrings.instructions.generic.v5.merge.sharp left.destination"
+                    },
+                    "sharp right": {
+                        "default": "routingStrings.instructions.generic.v5.merge.sharp right.default",
+                        "name": "routingStrings.instructions.generic.v5.merge.sharp right.name",
+                        "destination": "routingStrings.instructions.generic.v5.sharp right.straight.destination"
+                    },
+                    "uturn": {
+                        "default": "routingStrings.instructions.generic.v5.merge.uturn.default",
+                        "name": "routingStrings.instructions.generic.v5.merge.uturn.name",
+                        "destination": "routingStrings.instructions.generic.v5.merge.uturn.destination"
+                    }
+                },
+                "new name": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.new name.default.default",
+                        "name": "routingStrings.instructions.generic.v5.new name.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.new name.default.destination"
+                    },
+                    "straight": {
+                        "default": "routingStrings.instructions.generic.v5.new name.straight.default",
+                        "name": "routingStrings.instructions.generic.v5.new name.straight.name",
+                        "destination": "routingStrings.instructions.generic.v5.new name.straight.destination"
+                    },
+                    "sharp left": {
+                        "default": "routingStrings.instructions.generic.v5.new name.sharp left.default",
+                        "name": "routingStrings.instructions.generic.v5.new name.sharp left.name",
+                        "destination": "routingStrings.instructions.generic.v5.new name.sharp left.destination"
+                    },
+                    "sharp right": {
+                        "default": "routingStrings.instructions.generic.v5.new name.sharp right.default",
+                        "name": "routingStrings.instructions.generic.v5.new name.sharp right.name",
+                        "destination": "routingStrings.instructions.generic.v5.new name.sharp right.destination"
+                    },
+                    "slight left": {
+                        "default": "routingStrings.instructions.generic.v5.new name.slight left.default",
+                        "name": "routingStrings.instructions.generic.v5.new name.slight left.name",
+                        "destination": "routingStrings.instructions.generic.v5.new name.slight left.destination"
+                    },
+                    "slight right": {
+                        "default": "routingStrings.instructions.generic.v5.new name.slight right.default",
+                        "name": "routingStrings.instructions.generic.v5.new name.slight right.name",
+                        "destination": "routingStrings.instructions.generic.v5.new name.slight right.destination"
+                    },
+                    "uturn": {
+                        "default": "routingStrings.instructions.generic.v5.new name.uturn.default",
+                        "name": "routingStrings.instructions.generic.v5.new name.uturn.name",
+                        "destination": "routingStrings.instructions.generic.v5.new name.uturn.destination"
+                    }
+                },
+                "notification": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.notification.default.default",
+                        "name": "routingStrings.instructions.generic.v5.notification.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.notification.default.destination"
+                    },
+                    "uturn": {
+                        "default": "routingStrings.instructions.generic.v5.notification.uturn.default",
+                        "name": "routingStrings.instructions.generic.v5.notification.uturn.name",
+                        "destination": "routingStrings.instructions.generic.v5.notification.uturn.destination"
+                    }
+                },
+                "off ramp": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.off ramp.default.default",
+                        "name": "routingStrings.instructions.generic.v5.off ramp.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.off ramp.default.destination",
+                        "exit": "routingStrings.instructions.generic.v5.off ramp.default.exit",
+                        "exit_destination": "routingStrings.instructions.generic.v5.off ramp.default.exit_destination"
+                    },
+                    "left": {
+                        "default": "routingStrings.instructions.generic.v5.off ramp.left.default",
+                        "name": "routingStrings.instructions.generic.v5.off ramp.left.name",
+                        "destination": "routingStrings.instructions.generic.v5.off ramp.left.destination",
+                        "exit": "routingStrings.instructions.generic.v5.off ramp.left.exit",
+                        "exit_destination": "routingStrings.instructions.generic.v5.off ramp.left.exit_destination"
+                    },
+                    "right": {
+                        "default": "routingStrings.instructions.generic.v5.off ramp.right.default",
+                        "name": "routingStrings.instructions.generic.v5.off ramp.right.name",
+                        "destination": "routingStrings.instructions.generic.v5.off ramp.right.destination",
+                        "exit": "routingStrings.instructions.generic.v5.off ramp.right.exit",
+                        "exit_destination": "routingStrings.instructions.generic.v5.off ramp.right.exit_destination"
+                    },
+                    "sharp left": {
+                        "default": "routingStrings.instructions.generic.v5.off ramp.sharp left.default",
+                        "name": "routingStrings.instructions.generic.v5.off ramp.sharp left.name",
+                        "destination": "routingStrings.instructions.generic.v5.off ramp.sharp left.destination",
+                        "exit": "routingStrings.instructions.generic.v5.off ramp.sharp left.exit",
+                        "exit_destination": "routingStrings.instructions.generic.v5.off ramp.sharp left.exit_destination"
+                    },
+                    "sharp right": {
+                        "default": "routingStrings.instructions.generic.v5.off ramp.sharp right.default",
+                        "name": "routingStrings.instructions.generic.v5.off ramp.sharp right.name",
+                        "destination": "routingStrings.instructions.generic.v5.off ramp.sharp right.destination",
+                        "exit": "routingStrings.instructions.generic.v5.off ramp.sharp right.exit",
+                        "exit_destination": "routingStrings.instructions.generic.v5.off ramp.sharp right.exit_destination"
+                    },
+                    "slight left": {
+                        "default": "routingStrings.instructions.generic.v5.off ramp.slight left.default",
+                        "name": "routingStrings.instructions.generic.v5.off ramp.slight left.name",
+                        "destination": "routingStrings.instructions.generic.v5.off ramp.slight left.destination",
+                        "exit": "routingStrings.instructions.generic.v5.off ramp.slight left.exit",
+                        "exit_destination": "routingStrings.instructions.generic.v5.off ramp.slight left.exit_destination"
+                    },
+                    "slight right": {
+                        "default": "routingStrings.instructions.generic.v5.off ramp.slight right.default",
+                        "name": "routingStrings.instructions.generic.v5.off ramp.slight right.name",
+                        "destination": "routingStrings.instructions.generic.v5.off ramp.slight right.destination",
+                        "exit": "routingStrings.instructions.generic.v5.off ramp.slight right.exit",
+                        "exit_destination": "routingStrings.instructions.generic.v5.off ramp.slight right.exit_destination"
+                    }
+                },
+                "on ramp": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.on ramp.default.default",
+                        "name": "routingStrings.instructions.generic.v5.on ramp.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.on ramp.default.destination"
+                    },
+                    "left": {
+                        "default": "routingStrings.instructions.generic.v5.on ramp.left.default",
+                        "name": "routingStrings.instructions.generic.v5.on ramp.left.name",
+                        "destination": "routingStrings.instructions.generic.v5.on ramp.left.destination"
+                    },
+                    "right": {
+                        "default": "routingStrings.instructions.generic.v5.on ramp.right.default",
+                        "name": "routingStrings.instructions.generic.v5.on ramp.right.name",
+                        "destination": "routingStrings.instructions.generic.v5.on ramp.right.destination"
+                    },
+                    "sharp left": {
+                        "default": "routingStrings.instructions.generic.v5.on ramp.sharp left.default",
+                        "name": "routingStrings.instructions.generic.v5.on ramp.sharp left.name",
+                        "destination": "routingStrings.instructions.generic.v5.on ramp.sharp left.destination"
+                    },
+                    "sharp right": {
+                        "default": "routingStrings.instructions.generic.v5.on ramp.sharp right.default",
+                        "name": "routingStrings.instructions.generic.v5.on ramp.sharp right.name",
+                        "destination": "routingStrings.instructions.generic.v5.on ramp.sharp right.destination"
+                    },
+                    "slight left": {
+                        "default": "routingStrings.instructions.generic.v5.on ramp.slight left.default",
+                        "name": "routingStrings.instructions.generic.v5.on ramp.slight left.name",
+                        "destination": "routingStrings.instructions.generic.v5.on ramp.slight left.destination"
+                    },
+                    "slight right": {
+                        "default": "routingStrings.instructions.generic.v5.on ramp.slight right.default",
+                        "name": "routingStrings.instructions.generic.v5.on ramp.slight right.name",
+                        "destination": "routingStrings.instructions.generic.v5.on ramp.slight right.destination"
+                    }
+                },
+                "rotary": {
+                    "default": {
+                        "default": {
+                            "default": "routingStrings.instructions.generic.v5.rotary.default.default.default",
+                            "name": "routingStrings.instructions.generic.v5.rotary.default.default.name",
+                            "destination": "routingStrings.instructions.generic.v5.rotary.default.default.destination"
+                        },
+                        "name": {
+                            "default": "routingStrings.instructions.generic.v5.rotary.default.name.default",
+                            "name": "routingStrings.instructions.generic.v5.rotary.default.name.name",
+                            "destination": "routingStrings.instructions.generic.v5.rotary.default.name.destination"
+                        },
+                        "exit": {
+                            "default": "routingStrings.instructions.generic.v5.rotary.default.exit.default",
+                            "name": "routingStrings.instructions.generic.v5.rotary.default.exit.name",
+                            "destination": "routingStrings.instructions.generic.v5.rotary.default.exit.destination"
+                        },
+                        "name_exit": {
+                            "default": "routingStrings.instructions.generic.v5.rotary.default.name_exit.default",
+                            "name": "routingStrings.instructions.generic.v5.rotary.default.name_exit.name",
+                            "destination": "routingStrings.instructions.generic.v5.rotary.default.name_exit.destination"
+                        }
+                    }
+                },
+                "roundabout": {
+                    "default": {
+                        "exit": {
+                            "default": "routingStrings.instructions.generic.v5.roundabout.default.exit.default",
+                            "name": "routingStrings.instructions.generic.v5.roundabout.default.exit.name",
+                            "destination": "routingStrings.instructions.generic.v5.roundabout.default.exit.destination"
+                        },
+                        "default": {
+                            "default": "routingStrings.instructions.generic.v5.roundabout.default.default.default",
+                            "name": "routingStrings.instructions.generic.v5.roundabout.default.default.name",
+                            "destination": "routingStrings.instructions.generic.v5.roundabout.default.default.destination"
+                        }
+                    }
+                },
+                "roundabout turn": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.roundabout turn.default.default",
+                        "name": "routingStrings.instructions.generic.v5.roundabout turn.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.roundabout turn.default.destination"
+                    },
+                    "left": {
+                        "default": "routingStrings.instructions.generic.v5.roundabout turn.left.default",
+                        "name": "routingStrings.instructions.generic.v5.roundabout turn.left.name",
+                        "destination": "routingStrings.instructions.generic.v5.roundabout turn.left.destination"
+                    },
+                    "right": {
+                        "default": "routingStrings.instructions.generic.v5.roundabout turn.right.default",
+                        "name": "routingStrings.instructions.generic.v5.roundabout turn.right.name",
+                        "destination": "routingStrings.instructions.generic.v5.roundabout turn.right.destination"
+                    },
+                    "straight": {
+                        "default": "routingStrings.instructions.generic.v5.roundabout turn.straight.default",
+                        "name": "routingStrings.instructions.generic.v5.roundabout turn.straight.name",
+                        "destination": "routingStrings.instructions.generic.v5.roundabout turn.straight.destination"
+                    }
+                },
+                "exit roundabout": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.exit roundabout.default.default",
+                        "name": "routingStrings.instructions.generic.v5.exit roundabout.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.exit roundabout.default.destination"
+                    }
+                },
+                "exit rotary": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.exit rotary.default.default",
+                        "name": "routingStrings.instructions.generic.v5.exit rotary.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.exit rotary.default.destination"
+                    }
+                },
+                "turn": {
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.turn.default.default",
+                        "name": "routingStrings.instructions.generic.v5.turn.default.name",
+                        "destination": "routingStrings.instructions.generic.v5.turn.default.destination"
+                    },
+                    "left": {
+                        "default": "routingStrings.instructions.generic.v5.turn.left.default",
+                        "name": "routingStrings.instructions.generic.v5.turn.left.name",
+                        "destination": "routingStrings.instructions.generic.v5.turn.left.destination"
+                    },
+                    "right": {
+                        "default": "routingStrings.instructions.generic.v5.turn.right.default",
+                        "name": "routingStrings.instructions.generic.v5.turn.right.name",
+                        "destination": "routingStrings.instructions.generic.v5.turn.right.destination"
+                    },
+                    "straight": {
+                        "default": "routingStrings.instructions.generic.v5.turn.straight.default",
+                        "name": "routingStrings.instructions.generic.v5.turn.straight.name",
+                        "destination": "routingStrings.instructions.generic.v5.turn.straight.destination"
+                    }
+                },
+                "use lane": {
+                    "no_lanes": {
+                        "default": "routingStrings.instructions.generic.v5.use lane.no_lanes.default"
+                    },
+                    "default": {
+                        "default": "routingStrings.instructions.generic.v5.use lane.default.default"
+                    }
+                }
+            }
+        }
+    },
+    "grammars": {},
+    "abbreviations": {
+        "generic": {
+            "abbreviations": {
+                "square": "routingStrings.abbreviations.generic.abbreviations.square",
+                "centre": "routingStrings.abbreviations.generic.abbreviations.centre",
+                "sister": "routingStrings.abbreviations.generic.abbreviations.sister",
+                "lake": "routingStrings.abbreviations.generic.abbreviations.lake",
+                "fort": "routingStrings.abbreviations.generic.abbreviations.fort",
+                "route": "routingStrings.abbreviations.generic.abbreviations.route",
+                "william": "routingStrings.abbreviations.generic.abbreviations.william",
+                "national": "routingStrings.abbreviations.generic.abbreviations.national",
+                "junction": "routingStrings.abbreviations.generic.abbreviations.junction",
+                "center": "routingStrings.abbreviations.generic.abbreviations.center",
+                "saint": "routingStrings.abbreviations.generic.abbreviations.saint",
+                "saints": "routingStrings.abbreviations.generic.abbreviations.saints",
+                "station": "routingStrings.abbreviations.generic.abbreviations.station",
+                "mount": "routingStrings.abbreviations.generic.abbreviations.mount",
+                "junior": "routingStrings.abbreviations.generic.abbreviations.junior",
+                "mountain": "routingStrings.abbreviations.generic.abbreviations.mountain",
+                "heights": "routingStrings.abbreviations.generic.abbreviations.heights",
+                "university": "routingStrings.abbreviations.generic.abbreviations.university",
+                "school": "routingStrings.abbreviations.generic.abbreviations.school",
+                "international": "routingStrings.abbreviations.generic.abbreviations.international",
+                "apartments": "routingStrings.abbreviations.generic.abbreviations.apartments",
+                "crossing": "routingStrings.abbreviations.generic.abbreviations.crossing",
+                "creek": "routingStrings.abbreviations.generic.abbreviations.creek",
+                "township": "routingStrings.abbreviations.generic.abbreviations.township",
+                "downtown": "routingStrings.abbreviations.generic.abbreviations.downtown",
+                "father": "routingStrings.abbreviations.generic.abbreviations.father",
+                "senior": "routingStrings.abbreviations.generic.abbreviations.senior",
+                "point": "routingStrings.abbreviations.generic.abbreviations.point",
+                "river": "routingStrings.abbreviations.generic.abbreviations.river",
+                "market": "routingStrings.abbreviations.generic.abbreviations.market",
+                "village": "routingStrings.abbreviations.generic.abbreviations.village",
+                "park": "routingStrings.abbreviations.generic.abbreviations.park",
+                "memorial": "routingStrings.abbreviations.generic.abbreviations.memorial"
+            },
+            "classifications": {
+                "place": "routingStrings.abbreviations.generic.classifications.place",
+                "circle": "routingStrings.abbreviations.generic.classifications.circle",
+                "bypass": "routingStrings.abbreviations.generic.classifications.bypass",
+                "motorway": "routingStrings.abbreviations.generic.classifications.motorway",
+                "crescent": "routingStrings.abbreviations.generic.classifications.crescent",
+                "road": "routingStrings.abbreviations.generic.classifications.road",
+                "cove": "routingStrings.abbreviations.generic.classifications.cove",
+                "lane": "routingStrings.abbreviations.generic.classifications.lane",
+                "square": "routingStrings.abbreviations.generic.classifications.square",
+                "street": "routingStrings.abbreviations.generic.classifications.street",
+                "freeway": "routingStrings.abbreviations.generic.classifications.freeway",
+                "walk": "routingStrings.abbreviations.generic.classifications.walk",
+                "plaza": "routingStrings.abbreviations.generic.classifications.plaza",
+                "parkway": "routingStrings.abbreviations.generic.classifications.parkway",
+                "avenue": "routingStrings.abbreviations.generic.classifications.avenue",
+                "pike": "routingStrings.abbreviations.generic.classifications.pike",
+                "drive": "routingStrings.abbreviations.generic.classifications.drive",
+                "highway": "routingStrings.abbreviations.generic.classifications.highway",
+                "footway": "routingStrings.abbreviations.generic.classifications.footway",
+                "point": "routingStrings.abbreviations.generic.classifications.point",
+                "court": "routingStrings.abbreviations.generic.classifications.court",
+                "terrace": "routingStrings.abbreviations.generic.classifications.terrace",
+                "walkway": "routingStrings.abbreviations.generic.classifications.walkway",
+                "alley": "routingStrings.abbreviations.generic.classifications.alley",
+                "expressway": "routingStrings.abbreviations.generic.classifications.expressway",
+                "bridge": "routingStrings.abbreviations.generic.classifications.bridge",
+                "boulevard": "routingStrings.abbreviations.generic.classifications.boulevard",
+                "turnpike": "routingStrings.abbreviations.generic.classifications.turnpike"
+            },
+            "directions": {
+                "southeast": "routingStrings.abbreviations.generic.directions.southeast",
+                "northwest": "routingStrings.abbreviations.generic.directions.northwest",
+                "south": "routingStrings.abbreviations.generic.directions.south",
+                "west": "routingStrings.abbreviations.generic.directions.west",
+                "southwest": "routingStrings.abbreviations.generic.directions.southwest",
+                "north": "routingStrings.abbreviations.generic.directions.north",
+                "east": "routingStrings.abbreviations.generic.directions.east",
+                "northeast": "routingStrings.abbreviations.generic.directions.northeast"
+            }
+        }
+    }
+}

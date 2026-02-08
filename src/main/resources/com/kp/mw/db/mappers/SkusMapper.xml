@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.SkusMapper">
+    <resultMap id="SkuResultMap" type="com.kp.mw.db.dbos.SkuDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="stockKeepingUnit" column="stock_keeping_unit"/>
+     </resultMap>
+     
+     <resultMap id="SkuChangeResultMap" type="com.kp.mw.dtos.SkuChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="stockKeepingUnit" column="stock_keeping_unit"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <insert id="createSku" parameterType="com.kp.mw.db.dbos.SkuDBO">
+        INSERT INTO skus (id, username, creation_time, stock_keeping_unit, commit_id)
+        VALUES (#{sku.id}, #{sku.username}, CURRENT_TIMESTAMP, #{sku.stockKeepingUnit}, #{sku.commitId})
+     </insert>
+     
+     <update id="updateSku" parameterType="com.kp.mw.db.dbos.SkuDBO">
+        UPDATE skus 
+        SET username = #{sku.username}, update_time = CURRENT_TIMESTAMP, stock_keeping_unit = #{sku.stockKeepingUnit}, commit_id = #{sku.commitId}
+        WHERE id = #{sku.id}
+     </update>
+     
+      <select id="getSkuById" resultMap="SkuResultMap">
+        SELECT * FROM skus
+        WHERE id = #{skuId}
+     </select>
+     
+     <select id="getSkuByValue" resultMap="SkuResultMap">
+        SELECT * FROM skus
+        WHERE stock_keeping_unit = #{value}
+     </select>
+
+     <select id="getProductSkus" resultMap="SkuResultMap">
+        SELECT s.id, s.stock_keeping_unit, ps.username, ps.creation_time FROM skus s
+        JOIN products_skus ps ON ps.sku_id = s.id
+        WHERE ps.product_id = #{productId}
+     </select>
+     
+     <select id="getSkus" resultMap="SkuResultMap">
+        SELECT * FROM skus
+        WHERE 1=1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND stock_keeping_unit ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(stock_keeping_unit)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getSkusCount" resultType="Integer">
+        SELECT count(*) FROM skus
+        WHERE 1=1
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+	           	AND stock_keeping_unit ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addSkuToProduct">
+        INSERT INTO products_skus (sku_id, product_id, username, creation_time, commit_id)
+        VALUES (#{skuId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_skus_product_id_sku_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeSkuFromProduct">
+        DELETE FROM products_skus
+        WHERE sku_id = #{skuId}
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductSkusHistory" resultMap="SkuChangeResultMap">
+        SELECT ps.*, s.stock_keeping_unit FROM versioning.products_skus ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.skus sr WHERE sr.id = ps.sku_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY ps.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductSkusHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_skus ps
+        LEFT JOIN LATERAL (SELECT * FROM versioning.skus sr WHERE sr.id = ps.sku_id limit 1 ) s ON true 
+        WHERE ps.product_id = #{productId}
+    </select>
+</mapper>

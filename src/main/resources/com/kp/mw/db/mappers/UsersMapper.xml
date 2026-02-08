@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.UsersMapper">
+    <resultMap id="UserResult" type="com.kp.mw.db.dbos.UserDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="email" column="email"/>
+        <result property="country" column="country"/>
+        <result property="language" column="language"/>
+        <result property="birthYear" column="birth_year"/>
+        <result property="birthMonth" column="birth_month"/>
+        <result property="retries" column="retries"/>
+        <result property="lastRetryTime" column="last_retry_time"/>
+        <result property="password" column="password"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="lastLogin" column="last_login"/>
+        <result property="isEnabled" column="is_enabled"/>
+        <result property="isVerified" column="is_verified"/>
+        <result property="passwordChageRequired" column="password_chage_required"/>
+        <result property="sessionToken" column="session_token"/>
+        <result property="verificationToken" column="verification_token"/>
+        <result property="passwordResetToken" column="password_reset_token"/>
+        <result property="resetRetries" column="reset_retries"/>
+        <result property="isMetric" column="is_metric"/>
+        <result property="currencies" column="currencies"/>
+        <result property="lastIp" column="last_ip"/>
+        <result property="sessionExpiryDate" column="session_expiry_date"/>
+        <result property="sessionCreationDate" column="session_creation_date"/>
+        <result property="sex" column="sex"/>
+        <result property="plan" column="plan"/>
+        <result property="planCreationDate" column="plan_creation"/>
+        <result property="planExpirationDate" column="plan_expiration"/>
+        <result property="isBanned" column="is_banned"/>
+        <result property="bannedBy" column="banned_by"/>
+        <result property="bannedOn" column="banned_on"/>
+        <result property="bannedMessage" column="banned_message"/>  
+        <result property="adsBanned" column="ads_banned"/>
+        <result property="adsBannedBy" column="ads_banned_by"/>
+        <result property="adsBannedOn" column="ads_banned_on"/>
+        <result property="adsBannedMessage" column="ads_banned_message"/>  
+        <result property="apiKey" column="api_key"/>
+        <result property="apiKeyHint" column="api_key_hint"/>
+        <collection property="permissions" ofType="Integer" >
+		    <result column="permission"/>
+		</collection>
+        <collection property="planSettings" resultMap="com.kp.mw.db.mappers.PlansMapper.PlanResultMap" columnPrefix="plan_"/>
+        <collection property="reports" resultMap="com.kp.mw.db.mappers.UsersReportingsMapper.UserReportResultMap" columnPrefix="ur_"/>
+    </resultMap>
+
+    <select id="getUserByUsername" resultMap="UserResult">
+        SELECT u.*,
+        	   up.permission,
+			   p.name as plan,
+        	   p.price_per_month AS plan_price_per_month,
+        	   p.shopping_lists AS plan_shopping_lists,
+        	   p.users_per_list AS plan_users_per_list,
+        	   p.ads_visible AS plan_ads_visible,
+        	   p.plan_order AS plan_plan_order,
+        	   p.currencis_count AS plan_currencis_count,
+        	   p.sort_max_distance AS plan_sort_max_distance
+        FROM users.users u
+        LEFT JOIN management.plans p on (p.name = u.plan and u.plan_expiration &gt; CURRENT_TIMESTAMP) or (p.name = 'free' and (u.plan_expiration &lt;= CURRENT_TIMESTAMP or u.plan is null))
+        LEFT JOIN users.users_permissions up ON up.user_id = u.id
+        WHERE u.username = #{username}
+    </select>
+    
+    <select id="getJustUserByUsername" resultMap="UserResult">
+        SELECT u.*,
+        	   -1 AS permission
+        FROM users.users u
+        WHERE u.username = #{username}
+    </select>
+
+    <select id="getUserBySessionToken" resultMap="UserResult">
+        SELECT u.*,
+               up.permission,
+			   p.name as plan,
+        	   p.price_per_month AS plan_price_per_month,
+        	   p.shopping_lists AS plan_shopping_lists,
+        	   p.users_per_list AS plan_users_per_list,
+        	   p.ads_visible AS plan_ads_visible,
+        	   p.plan_order AS plan_plan_order,
+        	   p.currencis_count AS plan_currencis_count,
+        	   p.sort_max_distance AS plan_sort_max_distance
+        FROM users.users u
+        LEFT JOIN management.plans p on (p.name = u.plan and u.plan_expiration &gt; CURRENT_TIMESTAMP) or (p.name = 'free' and (u.plan_expiration &lt;= CURRENT_TIMESTAMP or u.plan is null))
+        LEFT JOIN users.users_permissions up ON up.user_id = u.id
+        WHERE u.session_token = #{sessionToken}
+    </select>
+
+    <select id="getUserByApiKey" resultMap="UserResult">
+        SELECT u.*,
+               up.permission,
+			   p.name as plan,
+        	   p.price_per_month AS plan_price_per_month,
+        	   p.shopping_lists AS plan_shopping_lists,
+        	   p.users_per_list AS plan_users_per_list,
+        	   p.ads_visible AS plan_ads_visible,
+        	   p.plan_order AS plan_plan_order,
+        	   p.currencis_count AS plan_currencis_count,
+        	   p.sort_max_distance AS plan_sort_max_distance
+        FROM users.users u
+        LEFT JOIN management.plans p on (p.name = u.plan and u.plan_expiration &gt; CURRENT_TIMESTAMP) or (p.name = 'free' and (u.plan_expiration &lt;= CURRENT_TIMESTAMP or u.plan is null))
+        LEFT JOIN users.users_permissions up ON up.user_id = u.id
+        WHERE u.api_key = #{apiKey}
+    </select>
+
+	<select id="getUserByVerificationToken" resultMap="UserResult">
+        SELECT u.*, -1 AS permission 
+        FROM users.users u
+        WHERE u.id = #{userId}
+        AND u.verification_token = #{verificationToken} 
+    </select>
+    
+    <select id="getUserById" resultMap="UserResult">
+    	SELECT u.*,
+    		   up.permission,
+			   p.name as plan,
+        	   p.price_per_month AS plan_price_per_month,
+        	   p.shopping_lists AS plan_shopping_lists,
+        	   p.users_per_list AS plan_users_per_list,
+        	   p.ads_visible AS plan_ads_visible,
+        	   p.plan_order AS plan_plan_order,
+        	   p.currencis_count AS plan_currencis_count,
+        	   p.sort_max_distance AS plan_sort_max_distance
+        FROM users.users u
+        LEFT JOIN management.plans p on (p.name = u.plan and u.plan_expiration &gt; CURRENT_TIMESTAMP) or (p.name = 'free' and (u.plan_expiration &lt;= CURRENT_TIMESTAMP or u.plan is null))
+        LEFT JOIN users.users_permissions up ON up.user_id = u.id
+        WHERE u.id = #{userId};
+    </select>
+    
+    <update id="updateUserSessionToken">
+        UPDATE users.users 
+        SET session_token = #{newSessionToken}, last_login = CURRENT_TIMESTAMP, retries = 0, last_ip = #{lastIp}, session_expiry_date = #{sessionExpiryDate}, session_creation_date = #{sessionCreationDate} 
+        WHERE id = #{userId}
+    </update>
+
+    <update id="updateUserPasswordRetry">
+        UPDATE users.users 
+        SET retries = #{retries}, last_retry_time = CURRENT_TIMESTAMP, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+    
+    <update id="updateUserPasswordResetRetry">
+        UPDATE users.users 
+        SET reset_retries = #{retries}, last_retry_time = CURRENT_TIMESTAMP, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+    
+    <update id="updateUserPassword">
+        UPDATE users.users
+        SET retries = 0, reset_retries = 0, last_retry_time = null, password = #{newPassword}, update_time = CURRENT_TIMESTAMP, password_reset_token = null
+        WHERE id = #{userId}
+    </update>
+    
+    <update id="updateUserAPIKey">
+        UPDATE users.users
+        SET retries = 0, reset_retries = 0, last_retry_time = null, api_key = #{newAPIKey}, api_key_hint = #{hint}, update_time = CURRENT_TIMESTAMP, password_reset_token = null
+        WHERE id = #{userId}
+    </update>
+    
+    <select id="getUserAPIKeyHint" resultType="String">
+        SELECT api_key_hint 
+        FROM users.users
+        WHERE id = #{userId}
+    </select>
+    
+    <update id="updateUser">
+        UPDATE users.users 
+        SET country = #{newCountry}, language = #{newLanguage}, currencies = #{newCurrencies}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+    
+    <update id="updateUserResetPasswordToken">
+        UPDATE users.users 
+        SET password_reset_token = #{passwordResetToken}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+
+    <update id="verifyUser">
+        UPDATE users.users 
+        SET is_verified = #{isVerified}, verification_token = null, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+    
+    <delete id="deleteUser">
+        DELETE FROM users.users WHERE id = #{userId}
+    </delete>
+
+    <insert id="createUser" parameterType="com.kp.mw.db.dbos.UserDBO">
+        INSERT INTO users.users (id, username, email, birth_year, birth_month, password, creation_time, verification_token, country, language, sex, is_metric, currencies, policies_accepted, disclaimer_accepted)
+        VALUES (#{user.id}, #{user.username}, #{user.email}, #{user.birthYear}, #{user.birthMonth}, #{user.password}, CURRENT_TIMESTAMP, #{user.verificationToken}, #{user.country}, #{user.language}, #{user.sex}, #{user.isMetric}, #{user.currencies}, #{user.policiesAccepted}, #{user.disclaimerAccepted})
+    </insert>
+    
+    <select id="isUserAvailable" resultType="Integer">
+        SELECT COUNT(*) 
+        FROM users.users
+        WHERE username = #{username}
+    </select>
+    
+    <select id="isEmailAvailable" resultType="Integer">
+        SELECT COUNT(*) 
+        FROM users.users
+        WHERE email = #{email}
+    </select>
+    
+    <select id="getUserByEmail" resultMap="UserResult">
+        SELECT u.*, -1 AS permission FROM users.users u
+        WHERE u.email = #{email}
+    </select>
+    
+    <select id="getInactiveUserByEmail" resultMap="UserResult">
+        SELECT u.*, -1 AS permission FROM users.users u
+        WHERE u.email = #{email}
+        AND is_verified = false
+        AND is_enabled = true
+    </select>
+    
+    <select id="getUsernames" resultType="String">
+        SELECT username FROM users.users
+        WHERE 1=1
+        <if test="ignoreUsername != null">
+        	AND username != #{ignoreUsername}
+        </if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND username ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY username</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getUsernamesCount" resultType="Integer">
+        SELECT count(username) FROM users.users
+        WHERE 1=1
+        <if test="ignoreUsername != null">
+        	AND username != #{ignoreUsername}
+        </if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+                AND username ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <update id="updateUserSubscription">
+        UPDATE users.users 
+        SET plan = #{plan}, plan_creation = #{planCreationDate}, plan_expiration = #{planExpirationDate}
+        WHERE id = #{userId}
+    </update>
+    
+    <update id="setBannedUserStatus">
+        UPDATE users.users 
+        SET is_banned = #{isBanned}, banned_by = #{sessionUsername}, banned_message = #{bannedMessage}, banned_on = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+    
+    <update id="setAdsBannedUserStatus">
+        UPDATE users.users
+        SET ads_banned = #{adsBanned}, ads_banned_by = #{sessionUsername}, ads_banned_message = #{bannedAdsMessage}, ads_banned_on = CURRENT_TIMESTAMP
+        WHERE id = #{userId}
+    </update>
+
+    <select id="getAllUsersForAdmin" resultMap="UserResult">
+        SELECT u.id,
+         u.ads_banned,
+         u.ads_banned_by,
+         u.ads_banned_on,
+         u.ads_banned_message,
+         u.is_banned,
+         u.banned_by,
+         u.banned_on,
+         u.banned_message,
+         u.is_enabled,
+         u.username,
+         u.creation_time,
+         u.last_login,
+         u.birth_year,
+         u.birth_month,
+         u.country,
+		 u.plan,
+		 u.plan_creation,
+		 u.plan_expiration,
+		 up.permission,
+         r.id AS ur_id,
+         r.reporter AS ur_reporter,
+         r.message AS ur_message,
+         r.is_resolved AS ur_is_resolved,
+         r.resolved_message AS ur_resolved_message,
+         r.creation_time AS ur_creation_time,
+         r.update_time AS ur_update_time 
+       FROM (SELECT u.*
+         FROM users.users u
+        WHERE 1=1
+        <if test="userBanned != null">
+        	AND u.is_banned = #{userBanned}
+        </if>
+        <if test="username != null">
+        	<bind name="pattern" value="'%' + username + '%'" />
+        		AND u.username ILIKE #{pattern}
+        </if>
+        <if test="equsername != null">
+        	AND u.username = #{equsername}
+        </if>
+        <if test="adsBanned != null">
+        	AND u.ads_banned = #{adsBanned}
+        </if>
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>) u
+        LEFT JOIN users.users_reportings r ON r.username = u.username
+        LEFT JOIN management.plans p on (p.name = u.plan AND u.plan_expiration &gt; CURRENT_TIMESTAMP) or (p.name = 'free' and (u.plan_expiration &lt;= CURRENT_TIMESTAMP or u.plan is null))
+        LEFT JOIN users.users_permissions up ON up.user_id = u.id
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY u.creation_time NULLS LAST</otherwise>
+        </choose>
+     </select>
+     
+     <select id="getAllUsersForAdminCount" resultType="Integer">
+        SELECT count(*) FROM users.users u
+        WHERE 1=1
+        <if test="userBanned != null">
+        	AND u.is_banned = #{userBanned}
+        </if>
+        <if test="username != null">
+        	<bind name="pattern" value="'%' + username + '%'" />
+        		AND u.username ILIKE #{pattern}
+        </if>
+        <if test="equsername != null">
+        	AND u.username = #{equsername}
+        </if>
+        <if test="adsBanned != null">
+        	AND u.ads_banned = #{adsBanned}
+        </if>
+     </select>
+     
+</mapper>

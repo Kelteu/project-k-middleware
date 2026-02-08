@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.UsageMapper">
+    <resultMap id="SearchedResultMap" type="com.kp.mw.db.dbos.UsageSearchedDBO">
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="origin" column="origin"/>
+        <result property="search" column="search"/>
+        <result property="sex" column="sex"/>
+        <result property="age" column="age"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="storeIds" column="store_ids"/>
+        <result property="producerIds" column="producer_ids"/>
+     </resultMap>
+
+     <insert id="createSearchedEntry">
+        INSERT INTO usage.searched (store_ids, producer_ids, sex, age, locale, latitude, longitude, origin, search, creation_time)
+        VALUES (#{searched.storeIds}, #{searched.producerIds}, #{searched.sex}, #{searched.age}, #{searched.locale}, #{searched.latitude}, #{searched.longitude}, #{searched.origin}, #{searched.search}, CURRENT_TIMESTAMP)
+     </insert>
+</mapper>

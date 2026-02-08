@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.BrandsMapper">
+    <resultMap id="BrandResultMap" type="com.kp.mw.db.dbos.BrandDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+     </resultMap>
+     
+     <resultMap id="BrandChangeResultMap" type="com.kp.mw.dtos.BrandChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <insert id="createBrand" parameterType="com.kp.mw.db.dbos.BrandDBO">
+        INSERT INTO brands (id, username, creation_time, update_time, value, locale, commit_id)
+        VALUES (#{brand.id}, #{brand.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{brand.value}, #{brand.locale}, #{brand.commitId})
+     </insert>
+     
+     <update id="updateBrand" parameterType="com.kp.mw.db.dbos.BrandDBO">
+        UPDATE brands 
+        SET username = #{brand.username}, update_time = CURRENT_TIMESTAMP, value = #{brand.value}, commit_id = #{brand.commitId}
+        WHERE id = #{brand.id}
+     </update>
+     
+      <select id="getBrandById" resultMap="BrandResultMap">
+        SELECT * FROM brands
+        WHERE id = #{brandId}
+     </select>
+     
+     <select id="getBrandByValueAndLocale" resultMap="BrandResultMap">
+        SELECT * FROM brands
+        WHERE value = #{value}
+        AND locale = #{locale}
+     </select>
+
+     <select id="getProductBrands" resultMap="BrandResultMap">
+        SELECT b.id, b.value, b.locale, pb.username, pb.creation_time FROM brands b
+        JOIN products_brands pb ON pb.brand_id = b.id
+        WHERE pb.product_id = #{productId}
+        AND b.locale = #{locale}
+     </select>
+     
+     <select id="getAllProductBrands" resultMap="BrandResultMap">
+        SELECT b.id, b.value, b.locale, pb.username, pb.creation_time FROM brands b
+        JOIN products_brands pb ON pb.brand_id = b.id
+        WHERE pb.product_id = #{productId}
+     </select>
+     
+     <select id="getBrands" resultMap="BrandResultMap">
+        SELECT * FROM brands
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+        		AND value ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(value)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getBrandsCount" resultType="Integer">
+        SELECT count(*) FROM brands
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+        		AND value ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addBrandToProduct">
+        INSERT INTO products_brands (brand_id, product_id, username, creation_time, commit_id)
+        VALUES (#{brandId}, #{productId}, #{username}, CURRENT_TIMESTAMP, #{commitId})
+        ON CONFLICT ON CONSTRAINT products_brands_product_id_brand_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeBrandFromProduct">
+        DELETE FROM products_brands
+        WHERE brand_id = #{brandId}
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductBrandsHistory" resultMap="BrandChangeResultMap">
+        SELECT pb.*, b.value, b.locale FROM versioning.products_brands pb
+        LEFT JOIN LATERAL (SELECT * FROM versioning.brands br WHERE br.id = pb.brand_id limit 1 ) b ON true 
+        WHERE pb.product_id = #{productId}
+        AND b.locale = #{locale}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pb.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductBrandsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_brands pb
+        LEFT JOIN LATERAL (SELECT * FROM versioning.brands br WHERE br.id = pb.brand_id limit 1 ) b ON true 
+        WHERE pb.product_id = #{productId}
+        AND b.locale = #{locale}
+    </select>
+</mapper>

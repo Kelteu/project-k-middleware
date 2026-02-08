@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.SystemAlertsMapper">
+    <resultMap id="SystemAlertResultMap" type="com.kp.mw.db.dbos.SystemAlertDBO">
+        <id property="id" column="id"/>
+        <result property="message" column="message"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="isActive" column="is_active"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="username" column="username"/>
+     </resultMap>
+     
+     <select id="getDBStatus" resultType="Boolean">
+        SELECT true
+     </select>
+     
+     <select id="getVisibleAlerts" resultMap="SystemAlertResultMap">
+        SELECT * FROM system_alerts
+        WHERE is_active = true
+        AND start_date &lt;= #{curentDate}
+        AND end_date &gt;= #{curentDate}
+     </select>
+     
+     <select id="getAlert" resultMap="SystemAlertResultMap">
+        SELECT * FROM system_alerts
+        WHERE id = #{alertId}
+     </select>
+     
+     <select id="getAlerts" resultMap="SystemAlertResultMap">
+        SELECT * FROM system_alerts
+     </select>
+     
+     <insert id="createSystemAlert">
+        INSERT INTO system_alerts (id, message, start_date, end_date, is_active, creation_time, update_time, username)
+        VALUES (#{alert.id}, #{alert.message}, #{alert.startDate}, #{alert.endDate}, #{alert.isActive}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{alert.username})
+     </insert>
+     
+     <update id="updateSystemAlert">
+     	UPDATE system_alerts
+     	SET is_active = #{alert.isActive}, username = #{alert.username}, update_time = CURRENT_TIMESTAMP
+     	WHERE id = #{alert.id}
+     </update>
+     
+     <delete id="removeAlert">
+        DELETE FROM system_alerts 
+        WHERE id = #{alertId}
+     </delete>
+
+</mapper>

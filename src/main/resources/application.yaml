@@ -1,0 +1,453 @@
+logging:
+  config: classpath:/log4j2-spring.xml
+
+management:
+  security:
+    enabled: false
+  server:
+    port: 9000
+  endpoint:
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+    shutdown:
+      enabled: true
+    info:
+      env:
+        enabled: true
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, metrics
+  otlp:
+    metrics:
+      export:
+        url: http://otel-collector:4318/v1/metrics
+        step: 10s
+    tracing:
+      endpoint: http://otel-collector:4318/v1/traces
+  tracing:
+    sampling:
+      probability: 1.0
+
+spring:
+  application:
+    name: kelteu
+  datasource:
+    jdbc-url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    idle-timeout: 30000
+    minimum-idle: 20
+    connection-timeout: 10000
+    pool-name: AppPool
+    initialization-fail-timeout: 10000
+    login-timeout: 10000
+    maximum-pool-size: 100
+    hikari:
+      maximum-pool-size: 100
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${OAUTH_CLIENT_ID}
+            client-secret: ${OAUTH_CLIENT_SECRET}
+            redirect-uri: https://www.test.com/login/oauth2/code/google
+            scope: email,profile
+            client-authentication-method: post
+            authorization-grant-type: authorization_code
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
+  servlet:
+    multipart:
+      max-file-size: 3MB
+      max-request-size: 3MB
+
+scheduled:
+  populateDBMonitor: 30000
+  enablePopulateDBMonitor: ${ENABLE_POPULATE_DB_MONITOR}
+  updateSearchMonitor: 21600000
+  enableUpdateSearchMonitor: ${ENABLE_UPDATE_SEARCH_MONITOR}
+  randomUpdateSearchOffset: ${RANDOM_SEARCH_OFFSET}
+  updateTranslationMonitor: 5000
+  enableUpdateTranslationMonitor: ${ENABLE_UPDATE_TRANSLATION_MONITOR}
+  randomUpdateTranslationOffset: ${RANDOM_TRANSLATIONS_OFFSET}
+  fetchCurrenciesMonitor: 43200000
+  enableFetchCurrenciesMonitor: ${ENABLE_FETCH_CURRENCIES_MONITOR}
+  updateImageRootLocation: 3600000
+  enableUpdateImageRootLocation: true
+  sendEmailsMonitor: 15000
+  enableSendEmailsMonitor: ${ENABLE_SEND_EMAILS_MONITOR}
+  fetchDBPublicStatisticsMonitor: 86400000
+  enableFetchDBPublicStatisticsMonitor: true
+  reviewResourcesMonitor: 3600000
+  enableReviewResourcesMonitor: true
+
+springdoc:
+  swagger-ui:
+    config-url: /v3/api-docs/swagger-config
+    disable-swagger-default-url: true
+    url: ${OPENAPI_DOCS_URL}
+
+middleware:
+  enable-google-oauth: ${GOOGLE_OAUTH}
+  web-page: ${WEB_PAGE}
+  web-page-short: ${WEB_PAGE_SHORT}
+  node-id: ${NODE_ID}
+  production-environment: ${PRODUCTION_ENVIRONMENT}
+  static-resources-location: /staticResource
+  translation-trashold-percentage: 95
+  max-tag-length-non-ai-processed: 65
+  enable-infinite-search: true 
+  system-user: system
+  deleted-user: deleted-user
+  super-users: 
+  default-currency: usd
+  default-latitude: 40.712778
+  default-longitude: -74.006111
+  rejected-countries: ${REJECTED_COUNTRIES}
+  stripe-minimum-transaction-in-usd-cents: 60
+  stripe-maximum-transaction-in-usd-cents: 99999999
+  allowed-exchange-currencies: usd,aed,afn,all,amd,ang,aoa,ars,aud,awg,azn,bam,bbd,bdt,bgn,bif,bmd,bnd,bob,brl,bsd,bwp,byn,bzd,cad,cdf,chf,clp,cny,cop,crc,cve,czk,djf,dkk,dop,dzd,egp,etb,eur,fjd,fkp,gbp,gel,gip,gmd,gnf,gtq,gyd,hkd,hnl,hrk,htg,huf,idr,ils,inr,isk,jmd,jpy,kes,kgs,khr,kmf,krw,kyd,kzt,lak,lbp,lkr,lrd,lsl,mad,mdl,mga,mkd,mmk,mnt,mop,mro,mur,mvr,mwk,mxn,myr,mzn,nad,ngn,nio,nok,npr,nzd,pab,pen,pgk,php,pkr,pln,pyg,qar,ron,rsd,rub,rwf,sar,sbd,scr,sek,sgd,shp,sle,sll,sos,srd,std,szl,thb,tjs,top,try,ttd,twd,tzs,uah,ugx,uyu,uzs,vnd,vuv,wst,xaf,xcd,xof,xpf,yer,zar,zmw
+  zero-decimal-currencies: bif,clp,djf,gnf,jpy,kmf,krw,mga,pyg,rwf,ugx,vnd,vuv,xaf,xof,xpf
+  three-decimal-currencies: bhd,jod,kwd,omr,tnd
+  all-decimal-currencies: btc
+  donate-url: https://www.kelteu.com?donate=true
+  add-ad-url: https://www.kelteu.com?addAd=true
+  image-watermark-text: kelteu.com
+  registered-text: kelteu
+  links-identifier: kelteu
+  default-language: en
+  default-search-distance-km: 2
+  authorization-ignore-uris: /actuator
+  authorization-admin-uris: /swagger-ui/,/v3/
+  max-password-retries: 3
+  retries-lock-period-in-minutes: 5
+  min-allowed-age: 10
+  max-allowed-age: 125
+  reverse-country-max-distance-threshold-in-degrees: 2 
+  email-pattern: ^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$
+  password-pattern: ^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&~#\(\)\[\]\{\}\-\+=_]{10,200}$ # Minimum 10 and maximum 200 characters, at least one uppercase letter, one lowercase letter, one number and one special character:
+  username-pattern: ^[a-zA-Z0-9_\-.]{2,50}$
+  rejected-usernames: admin,boss,manager,administrator,dick,operator,chief,authority,director,head,supervisor,ceo,president,system,pc,laptop,sef,master,bot,demo,explorer,deleted,deleted-user,deleted.user
+  not-supported-image-types:
+  max-users-per-shopping-list-free: 2
+  max-users-per-shopping-list-payed: 20
+  max-shopping-lists-free: 2
+  max-shopping-lists-payed: 20
+  max-image-size-bytes: 3000000
+  storage-base-path: /data/pk
+  max-product-images: 3
+  max-store-images: 5
+  product-title-max-length: 255
+  product-description-max-length: 10000
+  product-instructions-max-length: 10000
+  list-name-max-length: 100
+  label-max-length: 100
+  tag-max-length: 100
+  content-max-length: 100
+  model-max-length: 90
+  upc-max-length: 20
+  sku-max-length: 90
+  isbn-max-length: 40
+  brand-max-length: 90
+  store-brand-max-length: 90
+  nutrient-max-length: 100
+  aisle-max-length: 20
+  tax-name-max-length: 20
+  ad-title-max-length: 100
+  ad-link-max-length: 2040
+  store-name-max-length: 100
+  store-address-max-length: 200
+  store-phone-max-length: 30
+  store-link-max-length: 2040
+  max-store-area-sm: 50000
+  producer-name-max-length: 100
+  producer-address-max-length: 200
+  producer-phone-max-length: 30
+  producer-link-max-length: 2040
+  max-producer-images: 5
+  link-max-length: 2040
+  email-max-length: 255
+  report-message-max-length: 1000
+  resolved-message-max-length: 2000
+  comment-max-length: 2040
+  reply-max-depth: 2
+  commit-message-max-length: 500
+  dimension-max-length: 10
+  translation-max-length: 2000
+  rating-message-max-length: 995
+  captcha-validity-seconds: ${CAPTCHA_VALIDITY_SECONDS}
+  landing-video-link: ${LANDING_VIDEO_LINK}
+  training-videos-links: ${TRAINING_VIDEOS_LINKS}
+  short-videos-links: ${SHORT_VIDEOS_LINKS}
+  issues-link: ${ISSUES_LINK}
+  github-link: ${GITHUB_LINK}
+  playstore-link: ${PLAYSTORE_LINK}
+  appstore-link: ${APPSTORE_LINK}
+  youtube-link: ${YOUTUBE_LINK}
+  facebook-link: ${FACEBOOK_LINK}
+  twitter-link: ${TWITTER_LINK}
+  tiktok-link: ${TIKTOK_LINK}
+  tiles-url: ${TILES_URL}
+  routing-url: ${ROUTING_URL}
+  google-maps-url: ${GOOGLE_MAPS_URL}
+  chat-gpt-url: ${CHAT_GPT_URL}
+  chat-gpt-key: ${CHAT_GPT_KEY}
+  eu-bank-conversion-rates-url: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+  exchange-rates-api-url: ${EXCHANGE_RATES_API_URL}
+  exchange-rates-api-key: ${EXCHANGE_RATES_API_KEY}
+  stripe-private-key: ${STRIPE_PRIVATE_KEY}
+  stripe-public-key: ${STRIPE_PUBLIC_KEY}
+  stripe-sign-secret: ${STRIPE_SIGN_SECRET}
+  exchange-rates-ignored-currencies: CLF,CUC,GGP,IMP,JEP,LTL,LVL,SLL,STD,XDR,ZMK,BYR
+  whatsapp-url: https://wa.me/{0}
+  osm-base-url: https://nominatim.openstreetmap.org/search.php
+  osm-store-types: chemist,supermarket,general_store,variety store,construction,convenience,perfumery,retail,retail area,commercial,commercial area,hardware,doityourself,shop,furniture,electronics,clothes,department_store,pharmacy,amenity,toys,variety_store,cosmetics,wholesale,yes,general,stationery,computer,garden_center,craft,shoes,pet,pet_grooming
+  open-api-servers: ${OPENAPI_ENDPOINTS}
+  ios-multiplier: 1.4
+  default-lpp:
+    - country: ca
+      language: en
+      currency: CAD
+    - country: ca
+      language: fr
+      currency: CAD
+    - country: us
+      language: en
+      currency: USD
+    - country: us
+      language: es
+      currency: USD
+    - country: fr
+      language: fr
+      currency: EUR
+    - country: de
+      language: de
+      currency: EUR
+    - country: gb
+      language: en
+      currency: GBP
+    - country: es
+      language: es
+      currency: EUR
+    - country: au
+      language: en
+      currency: AUD
+    - country: it
+      language: it
+      currency: EUR
+    - country: nl
+      language: nl
+      currency: EUR
+    - country: ro
+      language: ro
+      currency: RON
+    - country: br
+      language: pt
+      currency: BRL
+    - country: pt
+      language: pt
+      currency: EUR
+  db-field-mappings:
+    product-rating:
+      title: pr.title
+      description: pr.description
+      score: pr.score
+      locale: pr.locale
+      creationTime: pr.creation_time
+      updateTime: pr.update_time
+      username: pr.username
+    user-ads:
+      title: a.title
+      locale: a.locale
+      credit: a.credit_available
+      creationTime: a.creation_time
+      updateTime: a.update_time
+      isActive: a.is_active
+      viewsNumber: a.views_number
+      clicksNumber: a.clicks_number
+    product-location:
+      username: pl.username
+      quantity: pl.quantity
+      distance: distance
+      basePrice: pl.basePrice
+      creationTime: pl.creation_time
+      updateTime: pl.update_time
+    brand:
+      username: username
+      creationTime: creation_time
+      updateTime: update_time
+      value: value
+      locale: locale
+    content:
+      username: username
+      creationTime: creation_time
+      updateTime: update_time
+      value: value
+      locale: locale
+    label:
+      username: username
+      creationTime: creation_time
+      updateTime: update_time
+      value: value
+      locale: locale
+    tag:
+      username: username
+      creationTime: creation_time
+      updateTime: update_time
+      value: value
+      locale: locale
+    nutrient:
+      username: username
+      creationTime: creation_time
+      updateTime: update_time
+      value: value
+      locale: locale
+    tax:
+      username: username
+      creationTime: creation_time
+      updateTime: update_time
+      name: name
+      value: value
+      fiscalRegion: fiscal_region
+    store:
+      name: name
+      address: address
+      nameC: name
+      addressC: address
+      phone1C: phone1
+      phone2C: phone2
+      phone3C: phone3
+      link1C: link1
+      link2C: link2
+      link3C: link3
+      v1C: video1
+      v2C: video2
+      v3C: video3
+      areaCoveredC: area_covered
+      openingHoursC: opening_hours
+      permanentlyClosedC: permanently_closed
+      onlineStoreC: online_store
+      emailC: email
+      waC: whatsapp
+      brandC: brand
+    store-rating:
+      title: title
+      description: description
+      score: score
+      locale: locale
+      creationTime: creation_time
+      updateTime: update_time
+      username: username
+    product-search:
+      distance: distance
+      rating: p.rating
+      eco: p.eco_score
+      health: p.health_score
+      efficiency: p.efficiency_score
+      price: pl.base_price
+      price100: pl.price_100
+      quantity: pl.quantity
+      update: pl.update_time
+    user-friends:
+      status: uf.status
+      creationTime: uf.creation_time
+      updateTime: uf.update_time
+      username1: u1.username
+      username2: u2.username
+    wallet-transactions:
+      creationTime : wt.creation_time
+      creditProcessed: credit_processed
+      externalTransactionId: external_transaction_id
+      action: action
+      transactionType: transaction_type
+    translation:
+      tatext: ta.text
+      tbtext: tb.text
+    coupons:
+      isActive: is_active
+      credits: credits
+      plan: plan
+      username: username
+      key: key
+    product:
+      massC: mass
+      dmuC: display_mass_unit
+      lengthC: length
+      widthC: width
+      heightC: height
+      dluC: display_lenght_unit
+      volumeC: volume
+      dvuC: display_volume_unit
+      categoryC: category
+      nfpqC: nutrition_facts_per_quantity
+      nfuC: nutrition_facts_unit
+      nlC: normalized_length
+      nwC: normalized_width
+      nhC: normalized_height
+      nvC: normalized_volume
+      nmC: normalized_mass
+      link1C: link1
+      link2C: link2
+      link3C: link3
+      v1C: video1
+      v2C: video2
+      v3C: video3
+      discontinuedC: discontinued
+      hsC: health_score
+      efsC: efficiency_score
+      ecsC: eco_score
+      pcC: production_cost
+    product-description:
+      titleC: title
+      descriptionC: description
+    producer:
+      name: name
+      address: address
+      nameC: name
+      addressC: address
+      phone1C: phone1
+      phone2C: phone2
+      phone3C: phone3
+      link1C: link1
+      link2C: link2
+      link3C: link3
+      v1C: video1
+      v2C: video2
+      v3C: video3
+      permanentlyClosedC: permanently_closed
+      emailC: email
+      waC: whatsapp
+    producer-rating:
+      title: title
+      description: description
+      score: score
+      locale: locale
+      creationTime: creation_time
+      updateTime: update_time
+      username: username
+    user:
+      username: u.username
+  verify-url: ${VERIFY_EMAIL_URL}
+  reset-password-url: ${RESET_PASSWORD_URL}
+  mail-password: ${MAIL_PASSWORD}
+  mail-username: ${MAIL_USERNAME}
+  mail-smtp-host: ${MAIL_SMTP_HOST}
+  mail-smtp-port: ${MAIL_SMTP_PORT}
+  mail-smtp-auth: true
+  mail-smtp-tls: true
+  mail-domain: ${MAIL_DOMAIN}
+  mail-from: ${MAIL_FROM}
+  mail-contact: ${MAIL_CONTACT}

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.SyncMapper">     
+     <resultMap id="PopulateDBConfigResultMap" type="com.kp.mw.dtos.PopulateDBConfigDTO">
+     	<id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="stringValue" column="string_value"/>
+        <result property="numericValue" column="numeric_value"/>
+     </resultMap>
+     
+     <resultMap id="PopulateDBSyncResultMap" type="com.kp.mw.dtos.PopulateDBSyncDTO">
+        <result property="lastIndex" column="last_index"/>
+        <result property="endIndex" column="end_index"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="type" column="type"/>
+     </resultMap>
+
+     <select id="getPopulateDBConfigs" resultMap="PopulateDBConfigResultMap">
+        SELECT a.* FROM sync.populate_db_configs a
+     </select>
+     
+     <update id="updatePopulateDBConfig">
+     	UPDATE sync.populate_db_configs
+     	SET string_value = #{stringValue}, numeric_value = #{numericValue}
+     	WHERE name = #{name}
+     </update>
+     
+     <insert id="createDBSyncEntry">
+        INSERT INTO sync.populate_db_sync (last_index, end_index, updated_by, update_time, type)
+        VALUES (#{sync.lastIndex}, #{sync.endIndex}, #{sync.updatedBy}, CURRENT_TIMESTAMP, #{sync.type})
+        ON CONFLICT ON CONSTRAINT updated_by_unique_key DO UPDATE SET last_index = #{sync.lastIndex}, end_index = #{sync.endIndex}, update_time = CURRENT_TIMESTAMP
+     </insert>
+     
+     <select id="getDBSyncEntryByNodeId" resultMap="PopulateDBSyncResultMap">
+        SELECT * FROM sync.populate_db_sync
+		WHERE updated_by = #{nodeId}
+		AND type = #{type}
+    </select>
+     
+     <select id="updateLastIndex" resultMap="PopulateDBSyncResultMap">
+        UPDATE sync.populate_db_sync
+		SET last_index = #{lastIndex}, update_time = CURRENT_TIMESTAMP
+		WHERE updated_by = #{nodeId}
+		AND type = #{type}
+    </select>
+     
+</mapper>

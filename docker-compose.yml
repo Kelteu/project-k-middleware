@@ -1,0 +1,306 @@
+---
+version: '3.8'
+
+services:
+  lb:
+    image: lb
+    labels:
+      logging: "promtail"
+      logging_jobname: "containerlogs"
+    build:
+      context: ./target
+      dockerfile: Dockerfile-loadbalancer
+    networks:
+      mw-network:
+        aliases:
+          - lb
+    restart: always
+    expose:
+      - "80"
+      - "443"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /data/logs/lb:/logs:rw
+      - /data/configs/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /data/configs/GeoIP.dat:/etc/nginx/GeoIP.dat:ro
+      - /data/configs/GeoIPCity.dat:/etc/nginx/GeoIPCity.dat:ro
+      - /data/disk1:/data/a:rw
+      - /data/disk2:/data/b:rw
+      - /data/disk3:/data/c:rw
+      - /opt/RD/project-k-web-app/p:/static:rw #In prod should point to the static resources folder
+
+  middleware:
+    image: middleware
+    labels:
+      logging: "promtail"
+      logging_jobname: "containerlogs"
+    deploy:
+      resources:
+        limits:
+          cpus: 2
+          memory: 4G
+    build:
+      context: ./target
+      dockerfile: Dockerfile
+    command: --both
+    environment:
+      GOOGLE_OAUTH: ${GOOGLE_OAUTH}
+      WEB_PAGE: ${WEB_PAGE}
+      WEB_PAGE_SHORT: ${WEB_PAGE_SHORT}
+      NODE_ID: ${NODE_ID}
+      PRODUCTION_ENVIRONMENT: ${PRODUCTION_ENVIRONMENT}
+      ENABLE_POPULATE_DB_MONITOR: ${ENABLE_POPULATE_DB_MONITOR}
+      ENABLE_UPDATE_SEARCH_MONITOR: ${ENABLE_UPDATE_SEARCH_MONITOR}
+      ENABLE_UPDATE_TRANSLATION_MONITOR: ${ENABLE_UPDATE_TRANSLATION_MONITOR}
+      ENABLE_FETCH_CURRENCIES_MONITOR: ${ENABLE_FETCH_CURRENCIES_MONITOR}
+      ENABLE_SEND_EMAILS_MONITOR: ${ENABLE_SEND_EMAILS_MONITOR}
+      RANDOM_SEARCH_OFFSET: ${RANDOM_SEARCH_OFFSET}
+      RANDOM_TRANSLATIONS_OFFSET: ${RANDOM_TRANSLATIONS_OFFSET}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      JAVA_EXTRA_OPTS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5555 -Dlogging.config=classpath:/log4j2-plaintext.xml -XX:MaxRAMPercentage=95 -XX:+ExitOnOutOfMemoryError"
+      SCHEMAS_DB_URL: "jdbc:postgresql://mw-db:5432/mw"
+      SCHEMAS_DB_SCRIPTS_LOCATION: "/db-migration/migration/schemas_scripts"
+      DB_URL: "jdbc:postgresql://mw-db:5432/mw"
+      DB_SCRIPTS_LOCATION: "/db-migration/migration/production_db_scripts"
+      VERSION_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=versioning"
+      VERSION_DB_SCRIPTS_LOCATION: "/db-migration/migration/versioning_db_scripts"
+      ADS_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=ads"
+      ADS_DB_SCRIPTS_LOCATION: "/db-migration/migration/ads_db_scripts"
+      COMMENTS_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=comments"
+      COMMENTS_DB_SCRIPTS_LOCATION: "/db-migration/migration/comments_db_scripts"
+      CREDITS_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=credits"
+      CREDITS_DB_SCRIPTS_LOCATION: "/db-migration/migration/credits_db_scripts"
+      ERRORS_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=errors"
+      ERRORS_DB_SCRIPTS_LOCATION: "/db-migration/migration/errors_db_scripts"
+      USAGE_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=usage"
+      USAGE_DB_SCRIPTS_LOCATION: "/db-migration/migration/usage_db_scripts"
+      TRANSLATIONS_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=translations"
+      TRANSLATIONS_DB_SCRIPTS_LOCATION: "/db-migration/migration/translations_db_scripts"
+      TRANSLATIONS_VERSIONING_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=translationsVersioning"
+      TRANSLATIONS_VERSIONING_DB_SCRIPTS_LOCATION: "/db-migration/migration/translations_versioning_db_scripts"
+      SYNC_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=sync"
+      SYNC_DB_SCRIPTS_LOCATION: "/db-migration/migration/sync_db_scripts"
+      EMAILS_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=emails"
+      EMAILS_DB_SCRIPTS_LOCATION: "/db-migration/migration/emails_db_scripts"
+      EMAILSERVER_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=emailserver"
+      EMAILSERVER_DB_SCRIPTS_LOCATION: "/db-migration/migration/emailserver_db_scripts"
+      SEARCH_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=search"
+      SEARCH_DB_SCRIPTS_LOCATION: "/db-migration/migration/search_db_scripts"
+      RESOURCES_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=resources"
+      RESOURCES_DB_SCRIPTS_LOCATION: "/db-migration/migration/resources_db_scripts"
+      USERS_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=users"
+      USERS_DB_SCRIPTS_LOCATION: "/db-migration/migration/users_db_scripts"
+      MANAGEMENT_DB_URL: "jdbc:postgresql://mw-db:5432/mw?currentSchema=management"
+      MANAGEMENT_DB_SCRIPTS_LOCATION: "/db-migration/migration/management_db_scripts"
+      DO_DB_MIGRATION: "Both"
+      CAPTCHA_VALIDITY_SECONDS: ${CAPTCHA_VALIDITY_SECONDS}
+      VERIFY_EMAIL_URL: ${VERIFY_EMAIL_URL}
+      RESET_PASSWORD_URL: ${RESET_PASSWORD_URL}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_SMTP_HOST: ${MAIL_SMTP_HOST}
+      MAIL_SMTP_PORT: ${MAIL_SMTP_PORT}
+      MAIL_DOMAIN: ${MAIL_DOMAIN}
+      MAIL_FROM: ${MAIL_FROM}
+      MAIL_CONTACT: ${MAIL_CONTACT}
+      LANDING_VIDEO_LINK: ${LANDING_VIDEO_LINK}
+      TRAINING_VIDEOS_LINKS: ${TRAINING_VIDEOS_LINKS}
+      SHORT_VIDEOS_LINKS: ${SHORT_VIDEOS_LINKS}
+      ISSUES_LINK: ${ISSUES_LINK}
+      GITHUB_LINK: ${GITHUB_LINK}
+      TILES_URL: ${TILES_URL}
+      ROUTING_URL: ${ROUTING_URL}
+      EXCHANGE_RATES_API_URL: ${EXCHANGE_RATES_API_URL}
+      EXCHANGE_RATES_API_KEY: ${EXCHANGE_RATES_API_KEY}
+      STRIPE_PRIVATE_KEY: ${STRIPE_PRIVATE_KEY}
+      STRIPE_PUBLIC_KEY: ${STRIPE_PUBLIC_KEY}
+      STRIPE_SIGN_SECRET: ${STRIPE_SIGN_SECRET}
+      PLAYSTORE_LINK: ${PLAYSTORE_LINK}
+      APPSTORE_LINK: ${APPSTORE_LINK}
+      YOUTUBE_LINK: ${YOUTUBE_LINK}
+      FACEBOOK_LINK: ${FACEBOOK_LINK}
+      TWITTER_LINK: ${TWITTER_LINK}
+      TIKTOK_LINK: ${TIKTOK_LINK}
+      GOOGLE_MAPS_URL: ${GOOGLE_MAPS_URL}
+      CHAT_GPT_URL: ${CHAT_GPT_URL}
+      CHAT_GPT_KEY: ${CHAT_GPT_KEY}
+      OPENAPI_ENDPOINTS: ${OPENAPI_ENDPOINTS}
+      OPENAPI_DOCS_URL: ${OPENAPI_DOCS_URL}
+      REJECTED_COUNTRIES: ${REJECTED_COUNTRIES}
+    depends_on:
+      - mw-db
+    networks:
+      mw-network:
+        aliases:
+          - middleware
+      default: {}
+    restart: always
+    ports:
+      # JPDA configuration
+      - "5555:5555"
+      - "8081:8080"
+      - "9000:9000"
+    healthcheck:
+      test: curl -f http://localhost:8080/system/healthcheck || exit 1
+      interval: 30s
+      retries: 5
+      timeout: 10s
+      start_period: 2m
+    volumes:
+      - /data/sitemap:/sitemap:rw
+      - /data/disk1:/data/pk/a:rw
+      - /data/disk2:/data/pk/b:rw
+      - /data/disk3:/data/pk/c:rw
+      - /data/init/en.openfoodfacts.org.products.csv:/init/en.openfoodfacts.org.products.csv:ro
+      - /data/init/en.openbeautyfacts.org.products.csv:/init/en.openbeautyfacts.org.products.csv:ro
+      - /opt/RD/project-k-web-app/p:/staticResource:rw #In prod should point to he static resources folder
+      - /opt/RD/project-k-middleware/src/main/resources/static-resources-admin:/adminStatic:ro #In prod should point to the admin static resources folder
+
+  mw-db:
+    image: mw-db
+    deploy:
+      resources:
+        limits:
+          cpus: 4
+          memory: 12G
+    ulimits:
+      nofile:
+        soft: "65536"
+        hard: "65536"
+    build:
+      context: ./target
+      dockerfile: Dockerfile-db-pgroonga
+    environment:
+      - POSTGRES_DB=mw
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASS}
+    networks:
+      mw-network:
+        aliases:
+          - mw-db
+      default: {}
+    ports:
+      - "5432:5432"
+    restart: always
+    volumes:
+      - /data/db16:/var/lib/postgresql/data
+
+  symmetricds:
+    image: symmetricds
+    build:
+      context: ./target
+      dockerfile: Dockerfile-symmetricds
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+    depends_on:
+      - mw-db
+    networks:
+      mw-network:
+        aliases:
+          - symmetricds
+    expose:
+      - "31415"
+    volumes:
+      - /opt/RD/project-k-middleware/symmetricDSEngines/master:/opt/symmetric-ds/engines
+   
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.82.0
+    restart: always
+    command:
+      - --config=/etc/otelcol-contrib/otel-collector.yml
+    volumes:
+      - /data/configs/otel-collector.yml:/etc/otelcol-contrib/otel-collector.yml
+    ports:
+      - "1888:1888" # pprof extension
+      - "8888:8888" # Prometheus metrics exposed by the collector
+      - "8889:8889" # Prometheus exporter metrics
+      - "13133:13133" # health_check extension
+      - "4317:4317" # OTLP gRPC receiver
+      - "4318:4318" # OTLP http receiver
+      - "55679:55679" # zpages extension
+    networks:
+      mw-network:
+        aliases:
+          - otel-collector
+
+  prometheus:
+    container_name: prometheus
+    image: prom/prometheus
+    restart: always
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    volumes:
+      - /data/configs/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      mw-network:
+        aliases:
+          - prometheus
+
+  loki:
+    image: grafana/loki:latest
+    ports:
+      - 3100:3100
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      mw-network:
+        aliases:
+          - loki
+
+  promtail:
+    image:  grafana/promtail:latest
+    container_name: promtail
+    volumes:
+      - /data/configs/promtail.yaml:/etc/promtail/docker-config.yaml
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: -config.file=/etc/promtail/docker-config.yaml
+    depends_on:
+      - loki
+    networks:
+      mw-network:
+        aliases:
+          - promtail
+
+  grafana:
+    image: grafana/grafana-enterprise
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - /data/grafana:/var/lib/grafana
+  
+  jaeger-all-in-one:
+    image: jaegertracing/all-in-one:latest
+    restart: always
+    ports:
+      - "16686:16686"
+      - "14268"
+      - "14250"
+    networks:
+      mw-network:
+        aliases:
+          - jaeger-all-in-one
+
+  autoheal:
+    image: autoheal
+    restart: always
+    build:
+      context: ./target
+      dockerfile: Dockerfile-autoheal
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=all
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+networks:
+  mw-network:
+    external:
+      name: mw-network
+

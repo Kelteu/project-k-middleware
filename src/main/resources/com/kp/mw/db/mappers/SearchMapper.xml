@@ -1,0 +1,1515 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.SearchMapper">
+    <resultMap id="SearchResultMap" type="com.kp.mw.dtos.SearchResultDTO">
+        <result property="id" column="id"/>
+        <result property="category" column="category"/>
+        <result property="price" column="base_price"/>
+        <result property="price100" column="price_100"/>
+        <result property="quantity" column="quantity"/>
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="currency" column="currency"/>
+        <result property="aisle" column="aisle"/>
+        <result property="storeId" column="store_id"/>
+        <result property="username" column="username"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="storeName" column="store_name"/>
+        <result property="storeAddress" column="store_address"/>
+        <result property="title" column="title"/>
+        <result property="description" column="short_description"/>
+        <result property="distance" column="distance"/>
+        <result property="rating" column="rating"/>
+        <result property="healthScore" column="health_score"/>
+        <result property="efficiencyScore" column="efficiency_score"/>
+        <result property="ecoScore" column="eco_score"/>
+        <result property="locationId" column="location_id"/>
+        <result property="locale" column="locale"/>
+        <result property="onlineLocation" column="online_location"/>
+        <result property="isOnline" column="is_online"/>
+        <collection property="images" resultMap="com.kp.mw.db.mappers.ProductsImagesMapper.ImageResult" columnPrefix="product_image_"/>    
+    </resultMap>
+    
+    <resultMap id="SearcheProductsResultMap" type="com.kp.mw.db.dbos.SearchedProductResultDBO">
+        <result property="productId" column="product_id"/>
+        <result property="locale" column="locale"/>
+    </resultMap>
+    
+    <sql id="lightSearchSelect">
+    	WITH sh as MATERIALIZED (
+    		 	<if test="filter != null">
+	    			<if test="locale != null">
+						SELECT product_id, '${locale}' as locale FROM search."${locale}"
+						WHERE 1=1
+						<if test="filter != null">
+				        	<if test="fullTextSearch == null || fullTextSearch == false">
+				           		AND text &amp;@* #{filter}
+				           	</if>
+				           	<if test="fullTextSearch == true">
+				           		AND text &amp;@ #{filter}
+				           	</if>
+				        </if>
+					</if>
+					<if test="locales != null">
+						<foreach item="item" index="index" collection="locales" open="" separator="UNION" close="" nullable="true">
+							SELECT product_id, '${item}' as locale FROM search."${item}"
+							WHERE 1=1
+							<if test="filter != null">
+					        	<if test="fullTextSearch == null || fullTextSearch == false">
+					           		AND text &amp;@* #{filter}
+					           	</if>
+					           	<if test="fullTextSearch == true">
+					           		AND text &amp;@ #{filter}
+					           	</if>
+					        </if>
+				    	</foreach>
+			    	</if>
+				</if>
+				<if test="filter == null">
+					<if test="locale != null">
+						SELECT '${locale}' as locale
+					</if>
+					<if test="locales != null">
+						<foreach item="item" index="index" collection="locales" open="" separator="UNION" close="" nullable="true">
+							SELECT '${item}' as locale 
+				    	</foreach>
+					</if>
+				</if>
+			),
+		pl as MATERIALIZED (
+			SELECT * FROM products_locations WHERE (base_price is null OR base_price > 0)
+			<choose>
+	    		<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null and fiscalRegionFilter != null">
+	    			<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+				 	AND ((latitude &lt;= ${maxLatitude} AND latitude &gt;= ${minLatitude} AND longitude &lt;= ${maxLongitude} AND longitude &gt;= ${minLongitude}) OR
+				 	(covered_regions LIKE #{pattern}))
+	    		</when>
+	    		<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null">
+				 	AND latitude &lt;= ${maxLatitude} AND latitude &gt;= ${minLatitude} AND longitude &lt;= ${maxLongitude} AND longitude &gt;= ${minLongitude}
+	    		</when>
+	    		<when test="fiscalRegionFilter != null">
+	    			<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+				 	covered_regions LIKE #{pattern}
+	    		</when>
+			</choose>
+			<if test="includeStores != null">
+	        	AND store_id IN <foreach item="item" index="index" collection="includeStores"
+		        open="(" separator="," close=")" nullable="true">
+		     		uuid(#{item})
+		    	</foreach>
+	        </if>
+	        <if test="excludeStores != null">
+	        	AND store_id NOT IN <foreach item="item" index="index" collection="excludeStores"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>
+	        </if>
+	         <if test="minPrice != null">
+	        	AND base_price &gt;= #{minPrice}
+	        </if>
+	         <if test="maxPrice != null">
+	        	AND base_price &lt;= #{maxPrice}
+	        </if>
+	        <if test="minQuantity != null">
+	        	AND quantity &gt;= #{minQuantity}
+	        </if>
+	        <if test="maxQuantity != null">
+	        	AND quantity &lt;= #{maxQuantity}
+	        </if>
+		)
+    	SELECT p.id,
+	       	   p.category,
+	       	   p.rating,
+	       	   p.health_score,
+	       	   p.efficiency_score,
+	       	   p.eco_score,
+	       	   pl.id AS location_id,
+	       	   pl.base_price,
+	       	   pl.price_100,
+		       pl.quantity,
+		       pl.latitude,
+		       pl.longitude,
+		       pl.currency,
+		       pl.aisle,
+		       pl.store_id,
+		       pl.username,
+		       pl.update_time,
+		       pl.is_online,
+		       pl.online_location,
+		       sh.locale,
+		       calculate_distance(pl.latitude, pl.longitude, #{currentLatitude}, #{currentLongitude}, 'K') AS distance
+		FROM products p
+		<if test="hasLocationFilters == false">LEFT </if>JOIN pl ON pl.product_id = p.id
+		<if test="filter != null">
+			JOIN sh ON sh.product_id = p.id
+		</if>
+		<if test="filter == null">
+			CROSS JOIN sh
+		</if>
+		WHERE 1=1
+		<if test="includeCategories != null">
+        	AND p.category IN <foreach item="item" index="index" collection="includeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="excludeCategories != null">
+        	AND p.category NOT IN <foreach item="item" index="index" collection="excludeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="includeCountries != null">
+        	AND p.id IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeCountries != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeSoldInCountries != null">
+        	AND p.id IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSoldInCountries != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeTags != null">
+        	AND p.id IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="includeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeTags != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="excludeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeLabels != null">
+        	AND p.id IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="includeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeLabels != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="excludeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeProducers != null">
+        	AND p.id IN (SELECT product_id FROM products_producers WHERE producer_id IN 
+        		<foreach item="item" index="index" collection="includeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="excludeProducers != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_producers WHERE producer_id IN
+        		<foreach item="item" index="index" collection="excludeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="includeBrands != null">
+        	AND p.id IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="includeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeBrands != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="excludeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeContents != null">
+        	AND p.id IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="includeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeContents != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="excludeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeSkus != null">
+        	AND p.id IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="includeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSkus != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="excludeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeUpcs != null">
+        	AND p.id IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="includeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeUpcs != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="excludeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeModels != null">
+        	AND p.id IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="includeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeModels != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="excludeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeIsbns != null">
+        	AND p.id IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="includeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeIsbns != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="excludeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="minRating != null">
+        	AND p.rating &gt;= #{minRating}
+        </if>
+         <if test="maxRating != null">
+        	AND p.rating &lt;= #{maxRating}
+        </if>
+        <if test="minHealthScore != null">
+        	AND p.health_score &gt;= #{minHealthScore}
+        </if>
+         <if test="maxHealthScore != null">
+        	AND p.health_score &lt;= #{maxHealthScore}
+        </if>
+        <if test="minEfficiencyScore != null">
+        	AND p.efficiency_score &gt;= #{minEfficiencyScore}
+        </if>
+         <if test="maxEfficiencyScore != null">
+        	AND p.efficiency_score &lt;= #{maxEfficiencyScore}
+        </if>
+        <if test="minEcoScore != null">
+        	AND p.eco_score &gt;= #{minEcoScore}
+        </if>
+         <if test="maxEcoScore != null">
+        	AND p.eco_score &lt;= #{maxEcoScore}
+        </if>
+    </sql>
+   
+	<select id="getSearchedProductsForText" resultMap="SearcheProductsResultMap">
+		<if test="locale != null">
+			SELECT product_id, '${locale}' as locale FROM search."${locale}"
+			WHERE 1=1
+			<if test="filter != null">
+	        	<if test="fullTextSearch == null || fullTextSearch == false">
+	           		AND text &amp;@* #{filter}
+	           	</if>
+	           	<if test="fullTextSearch == true">
+	           		AND text &amp;@ #{filter}
+	           	</if>
+	        </if>
+		</if>
+		<if test="locales != null">
+			<foreach item="item" index="index" collection="locales" open="" separator="UNION" close="" nullable="true">
+				SELECT product_id, '${item}' as locale FROM search."${item}"
+				WHERE 1=1
+				<if test="filter != null">
+		        	<if test="fullTextSearch == null || fullTextSearch == false">
+		           		AND text &amp;@* #{filter}
+		           	</if>
+		           	<if test="fullTextSearch == true">
+		           		AND text &amp;@ #{filter}
+		           	</if>
+		        </if>
+	    	</foreach>
+    	</if>
+	</select>
+	
+	<select id="searchProductsLight" resultMap="SearchResultMap">
+        <if test="sort != null">
+        	<include refid="lightSearchSelect"/>
+        	ORDER BY ${sort}, CASE WHEN pl.quantity = 0 THEN 1 ELSE 0 END NULLS LAST
+        </if>
+        <if test="sort == null">
+        	<include refid="lightSearchSelect"/>
+        </if>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>    
+	</select>
+
+    <select id="searchProducts" resultMap="SearchResultMap">
+    	WITH search_res AS MATERIALIZED (
+    		<if test="locale != null">
+				SELECT product_id, '${locale}' as locale FROM search."${locale}"
+				WHERE 1=1
+				<if test="filter != null">
+		        	<if test="fullTextSearch == null || fullTextSearch == false">
+		           		AND text &amp;@* #{filter}
+		           	</if>
+		           	<if test="fullTextSearch == true">
+		           		AND text &amp;@ #{filter}
+		           	</if>
+		        </if>
+			</if>
+			<if test="locales != null">
+				<foreach item="item" index="index" collection="locales" open="" separator="UNION" close="" nullable="true">
+					SELECT product_id, '${item}' as locale FROM search."${item}"
+					WHERE 1=1
+					<if test="filter != null">
+			        	<if test="fullTextSearch == null || fullTextSearch == false">
+			           		AND text &amp;@* #{filter}
+			           	</if>
+			           	<if test="fullTextSearch == true">
+			           		AND text &amp;@ #{filter}
+			           	</if>
+			        </if>
+		    	</foreach>
+	    	</if>
+    	)
+        SELECT ppl.id,
+	       	   ppl.category,
+	       	   ppl.rating,
+	       	   ppl.health_score,
+	       	   ppl.efficiency_score,
+	       	   ppl.eco_score,
+	       	   ppl.location_id,
+	       	   ppl.base_price,
+	       	   ppl.price_100,
+		       ppl.quantity,
+		       ppl.latitude,
+		       ppl.longitude,
+		       ppl.currency,
+		       ppl.aisle,
+		       ppl.store_id,
+		       COALESCE (ppl.username, pd.username) AS username,
+		       COALESCE (ppl.update_time, pd.update_time) AS update_time,
+		       ppl.is_online,
+		       ppl.online_location,
+		       s.name AS store_name,
+		       s.address AS store_address,
+		       pd.title,
+		       pd.short_description,
+		       calculate_distance(ppl.latitude, ppl.longitude, #{currentLatitude}, #{currentLongitude}, 'K') AS distance,
+		       pi.is_main AS product_image_is_main,
+		       pi.relative_location AS product_image_relative_location,
+		       pi.id AS product_image_id,
+		       pd.locale
+		FROM (
+			SELECT * FROM search_res
+		) sh
+		LEFT JOIN (SELECT p.id,
+	       	   p.category,
+	       	   p.rating,
+	       	   p.health_score,
+	       	   p.efficiency_score,
+	       	   p.eco_score,
+	       	   pl.id AS location_id,
+	       	   pl.base_price,
+	       	   pl.price_100,
+		       pl.quantity,
+		       pl.latitude,
+		       pl.longitude,
+		       pl.currency,
+		       pl.aisle,
+		       pl.store_id,
+		       pl.username,
+		       pl.update_time,
+		       pl.is_online,
+		       pl.online_location
+		FROM products p
+		LEFT JOIN products_locations pl ON pl.product_id = p.id
+		<choose>
+    		<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null and fiscalRegionFilter != null">
+    			<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+			 	AND ((pl.latitude &lt;= ${maxLatitude} AND pl.latitude &gt;= ${minLatitude} AND pl.longitude &lt;= ${maxLongitude} AND pl.longitude &gt;= ${minLongitude}) OR covered_regions ILIKE #{pattern})
+    		</when>
+    		<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null">
+			 	AND pl.latitude &lt;= ${maxLatitude} AND pl.latitude &gt;= ${minLatitude} AND pl.longitude &lt;= ${maxLongitude} AND pl.longitude &gt;= ${minLongitude}
+    		</when>
+    		<when test="fiscalRegionFilter != null">
+    			<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+			 	AND covered_regions ILIKE #{pattern}
+    		</when>
+		</choose>) ppl ON sh.product_id = ppl.id
+        LEFT JOIN stores s ON s.id = ppl.store_id
+		LEFT JOIN products_descriptions pd ON pd.product_id = ppl.id <if test="locale != null">AND pd.locale = '${locale}'</if><if test="locale == null">AND pd.locale = sh.locale</if>
+		LEFT JOIN products_images pi ON pi.product_id = ppl.id AND pi.id = (SELECT m.id FROM (SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = ppl.id 
+																							AND is_main = true
+																							UNION SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = ppl.id
+																							AND is_main = false
+																							order by is_main DESC
+																							LIMIT 1) AS m)
+		WHERE 1 = 1
+		<if test="includeCategories != null">
+        	AND ppl.category IN <foreach item="item" index="index" collection="includeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="excludeCategories != null">
+        	AND ppl.category NOT IN <foreach item="item" index="index" collection="excludeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="includeStores != null">
+        	AND ppl.store_id IN <foreach item="item" index="index" collection="includeStores"
+	        open="(" separator="," close=")" nullable="true">
+	     		uuid(#{item})
+	    	</foreach>
+        </if>
+        <if test="excludeStores != null">
+        	AND ppl.store_id NOT IN <foreach item="item" index="index" collection="excludeStores"
+	        open="(" separator="," close=")" nullable="true">
+	          uuid(#{item})
+	    	</foreach>
+        </if>
+        <if test="includeCountries != null">
+        	AND ppl.id IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeCountries != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeSoldInCountries != null">
+        	AND ppl.id IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSoldInCountries != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeTags != null">
+        	AND ppl.id IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="includeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeTags != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="excludeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeLabels != null">
+        	AND ppl.id IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="includeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeLabels != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="excludeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeProducers != null">
+        	AND ppl.id IN (SELECT product_id FROM products_producers WHERE producer_id IN 
+        		<foreach item="item" index="index" collection="includeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="excludeProducers != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_producers WHERE producer_id IN
+        		<foreach item="item" index="index" collection="excludeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="includeBrands != null">
+        	AND ppl.id IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="includeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeBrands != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="excludeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeContents != null">
+        	AND ppl.id IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="includeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeContents != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="excludeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeSkus != null">
+        	AND ppl.id IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="includeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSkus != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="excludeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeUpcs != null">
+        	AND ppl.id IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="includeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeUpcs != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="excludeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeModels != null">
+        	AND ppl.id IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="includeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeModels != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="excludeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeIsbns != null">
+        	AND ppl.id IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="includeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeIsbns != null">
+        	AND ppl.id NOT IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="excludeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="minPrice != null">
+        	AND ppl.base_price &gt;= #{minPrice}
+        </if>
+         <if test="maxPrice != null">
+        	AND ppl.base_price &lt;= #{maxPrice}
+        </if>
+        <if test="minRating != null">
+        	AND ppl.rating &gt;= #{minRating}
+        </if>
+         <if test="maxRating != null">
+        	AND ppl.rating &lt;= #{maxRating}
+        </if>
+        <if test="minHealthScore != null">
+        	AND ppl.health_score &gt;= #{minHealthScore}
+        </if>
+         <if test="maxHealthScore != null">
+        	AND ppl.health_score &lt;= #{maxHealthScore}
+        </if>
+        <if test="minEfficiencyScore != null">
+        	AND ppl.efficiency_score &gt;= #{minEfficiencyScore}
+        </if>
+         <if test="maxEfficiencyScore != null">
+        	AND ppl.efficiency_score &lt;= #{maxEfficiencyScore}
+        </if>
+        <if test="minEcoScore != null">
+        	AND ppl.eco_score &gt;= #{minEcoScore}
+        </if>
+         <if test="maxEcoScore != null">
+        	AND ppl.eco_score &lt;= #{maxEcoScore}
+        </if>
+        <if test="minQuantity != null">
+        	AND ppl.quantity &gt;= #{minQuantity}
+        </if>
+        <if test="maxQuantity != null">
+        	AND ppl.quantity &lt;= #{maxQuantity}
+        </if>
+        <if test="sort != null">
+        	ORDER BY ${sort}, CASE WHEN ppl.quantity = 0 THEN 1 ELSE 0 END NULLS LAST
+        </if>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getSearchProductsCount" resultType="Integer">
+    	WITH search_res AS MATERIALIZED (
+    		<if test="locale != null">
+				SELECT product_id, '${locale}' as locale FROM search."${locale}"
+				WHERE 1=1
+				<if test="filter != null">
+		        	<if test="fullTextSearch == null || fullTextSearch == false">
+		           		AND text &amp;@* #{filter}
+		           	</if>
+		           	<if test="fullTextSearch == true">
+		           		AND text &amp;@ #{filter}
+		           	</if>
+		        </if>
+			</if>
+			<if test="locales != null">
+				<foreach item="item" index="index" collection="locales" open="" separator="UNION" close="" nullable="true">
+					SELECT product_id, '${item}' as locale FROM search."${item}"
+					WHERE 1=1
+					<if test="filter != null">
+			        	<if test="fullTextSearch == null || fullTextSearch == false">
+			           		AND text &amp;@* #{filter}
+			           	</if>
+			           	<if test="fullTextSearch == true">
+			           		AND text &amp;@ #{filter}
+			           	</if>
+			        </if>
+		    	</foreach>
+	    	</if>
+    	)
+        SELECT count(*)
+		FROM (
+			SELECT * FROM search_res
+		) sh
+		LEFT JOIN products p ON p.id = sh.product_id
+		LEFT JOIN products_locations pl ON pl.product_id = p.id
+		<choose>
+    		<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null and fiscalRegionFilter != null">
+    			<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+			 	AND ((pl.latitude &lt;= ${maxLatitude} AND pl.latitude &gt;= ${minLatitude} AND pl.longitude &lt;= ${maxLongitude} AND pl.longitude &gt;= ${minLongitude}) OR covered_regions ILIKE #{pattern})
+    		</when>
+    		<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null">
+			 	AND pl.latitude &lt;= ${maxLatitude} AND pl.latitude &gt;= ${minLatitude} AND pl.longitude &lt;= ${maxLongitude} AND pl.longitude &gt;= ${minLongitude}
+    		</when>
+    		<when test="fiscalRegionFilter != null">
+    			<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+			 	AND covered_regions ILIKE #{pattern}
+    		</when>
+		</choose>
+		WHERE 1 = 1
+		<if test="includeCategories != null">
+        	AND p.category IN <foreach item="item" index="index" collection="includeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="excludeCategories != null">
+        	AND p.category NOT IN <foreach item="item" index="index" collection="excludeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="includeStores != null">
+        	AND pl.store_id IN <foreach item="item" index="index" collection="includeStores"
+	        open="(" separator="," close=")" nullable="true">
+	          uuid(#{item})
+	    	</foreach>
+        </if>
+        <if test="excludeStores != null">
+        	AND pl.store_id NOT IN <foreach item="item" index="index" collection="excludeStores"
+	        open="(" separator="," close=")" nullable="true">
+	          uuid(#{item})
+	    	</foreach>
+        </if>
+        <if test="includeCountries != null">
+        	AND p.id IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeCountries != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeSoldInCountries != null">
+        	AND p.id IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSoldInCountries != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeTags != null">
+        	AND p.id IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="includeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeTags != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="excludeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeLabels != null">
+        	AND p.id IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="includeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeLabels != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="excludeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeProducers != null">
+        	AND p.id IN (SELECT product_id FROM products_producers WHERE producer_id IN 
+        		<foreach item="item" index="index" collection="includeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="excludeProducers != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_producers WHERE producer_id IN
+        		<foreach item="item" index="index" collection="excludeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="includeBrands != null">
+        	AND p.id IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="includeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeBrands != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="excludeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeContents != null">
+        	AND p.id IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="includeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeContents != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="excludeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeSkus != null">
+        	AND p.id IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="includeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSkus != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="excludeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeUpcs != null">
+        	AND p.id IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="includeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeUpcs != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="excludeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeModels != null">
+        	AND p.id IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="includeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeModels != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="excludeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeIsbns != null">
+        	AND p.id IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="includeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeIsbns != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="excludeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="minPrice != null">
+        	AND pl.base_price &gt;= #{minPrice}
+        </if>
+        <if test="maxPrice != null">
+        	AND pl.base_price &lt;= #{maxPrice}
+        </if>
+        <if test="minRating != null">
+        	AND p.rating &gt;= #{minRating}
+        </if>
+        <if test="maxRating != null">
+        	AND p.rating &lt;= #{maxRating}
+        </if>
+        <if test="minHealthScore != null">
+        	AND p.health_score &gt;= #{minHealthScore}
+        </if>
+        <if test="maxHealthScore != null">
+        	AND p.health_score &lt;= #{maxHealthScore}
+        </if>
+        <if test="minEfficiencyScore != null">
+        	AND p.efficiency_score &gt;= #{minEfficiencyScore}
+        </if>
+        <if test="maxEfficiencyScore != null">
+        	AND p.efficiency_score &lt;= #{maxEfficiencyScore}
+        </if>
+        <if test="minEcoScore != null">
+        	AND p.eco_score &gt;= #{minEcoScore}
+        </if>
+        <if test="maxEcoScore != null">
+        	AND p.eco_score &lt;= #{maxEcoScore}
+        </if>
+        <if test="minQuantity != null">
+        	AND pl.quantity &gt;= #{minQuantity}
+        </if>
+        <if test="maxQuantity != null">
+        	AND pl.quantity &lt;= #{maxQuantity}
+        </if>
+    </select>
+    
+    <select id="getSearchOutOfAreaProducts" resultMap="SearchResultMap">
+        SELECT distinct on (p.id)
+	       	   p.category,
+	       	   p.id,
+	       	   p.rating,
+	       	   p.health_score,
+	       	   p.efficiency_score,
+	       	   p.eco_score,
+	       	   pl.id AS location_id,
+	       	   pl.base_price,
+	       	   pl.price_100,
+		       pl.quantity,
+		       pl.latitude,
+		       pl.longitude,
+		       pl.currency,
+		       pl.aisle,
+		       pl.store_id,
+		       pl.username,
+		       pl.update_time,
+		       pl.is_online,
+		       pl.online_location,
+		       pd.title,
+		       pd.short_description,
+		       pi.is_main AS product_image_is_main,
+		       pi.relative_location AS product_image_relative_location,
+		       pi.id AS product_image_id,
+		       pd.locale,
+		       calculate_distance(pl.latitude, pl.longitude, #{currentLatitude}, #{currentLongitude}, 'K') AS distance
+		FROM products p
+		LEFT JOIN (SELECT * from products_locations
+			<choose>
+				<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null and fiscalRegionFilter != null">
+					<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+					WHERE (latitude IS NULL OR latitude &gt; ${maxLatitude} OR latitude &lt; ${minLatitude} OR longitude IS NULL OR longitude &gt; ${maxLongitude} OR longitude &lt; ${minLongitude}) AND covered_regions NOT ILIKE #{pattern}
+				</when>
+				<when test="maxLatitude != null and minLatitude != null and maxLongitude != null and minLongitude != null">
+					WHERE latitude IS NULL OR latitude &gt; ${maxLatitude} OR latitude &lt; ${minLatitude} OR longitude IS NULL OR longitude &gt; ${maxLongitude} OR longitude &lt; ${minLongitude}
+				</when>
+				<when test="fiscalRegionFilter != null">
+					<bind name="pattern" value="'%' + fiscalRegionFilter + '%'" />
+					WHERE covered_regions NOT ILIKE #{pattern}
+				</when>
+			</choose>
+		) pl ON pl.product_id = p.id
+		JOIN products_descriptions pd ON pd.product_id = p.id <if test="locale != null">AND pd.locale = '${locale}'</if>
+		LEFT JOIN products_images pi ON pi.product_id = p.id AND pi.id = (SELECT m.id FROM (SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = p.id 
+																							AND is_main = true
+																							UNION SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = p.id
+																							AND is_main = false
+																							order by is_main DESC
+																							LIMIT 1) AS m)
+		WHERE 1 = 1
+		<if test="includeCategories != null">
+        	AND p.category IN <foreach item="item" index="index" collection="includeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="excludeCategories != null">
+        	AND p.category NOT IN <foreach item="item" index="index" collection="excludeCategories"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+        </if>
+        <if test="includeStores != null">
+        	AND pl.store_id IN <foreach item="item" index="index" collection="includeStores"
+	        open="(" separator="," close=")" nullable="true">
+	     		uuid(#{item})
+	    	</foreach>
+        </if>
+        <if test="excludeStores != null">
+        	AND pl.store_id NOT IN <foreach item="item" index="index" collection="excludeStores"
+	        open="(" separator="," close=")" nullable="true">
+	          uuid(#{item})
+	    	</foreach>
+        </if>
+        <if test="includeProducers != null">
+        	AND p.id IN (SELECT product_id FROM products_producers WHERE producer_id IN 
+        		<foreach item="item" index="index" collection="includeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="excludeProducers != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_producers WHERE producer_id IN
+        		<foreach item="item" index="index" collection="excludeProducers"
+		        open="(" separator="," close=")" nullable="true">
+		          uuid(#{item})
+		    	</foreach>)
+        </if>
+        <if test="includeCountries != null">
+        	AND p.id IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeCountries != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeSoldInCountries != null">
+        	AND p.id IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="includeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSoldInCountries != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_sold_in_countries WHERE country_id IN (
+        		SELECT id FROM countries WHERE
+        		<foreach item="item" index="index" collection="excludeSoldInCountries"
+		        open="iso_2 in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeTags != null">
+        	AND p.id IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="includeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeTags != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_tags WHERE tag_id IN (
+        		SELECT id FROM tags WHERE
+        		<foreach item="item" index="index" collection="excludeTags"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeLabels != null">
+        	AND p.id IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="includeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeLabels != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_labels WHERE label_id IN (
+        		SELECT id FROM labels WHERE
+        		<foreach item="item" index="index" collection="excludeLabels"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeBrands != null">
+        	AND p.id IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="includeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeBrands != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_brands WHERE brand_id IN (
+        		SELECT id FROM brands WHERE
+        		<foreach item="item" index="index" collection="excludeBrands"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeContents != null">
+        	AND p.id IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="includeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="excludeContents != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_contents WHERE content_id IN (
+        		SELECT id FROM contents WHERE
+        		<foreach item="item" index="index" collection="excludeContents"
+		        open="value in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>
+				<if test="locale != null">AND locale = '${locale}'</if>))
+        </if>
+        <if test="includeSkus != null">
+        	AND p.id IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="includeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeSkus != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_skus WHERE sku_id IN (
+        		SELECT id FROM skus WHERE
+        		<foreach item="item" index="index" collection="excludeSkus"
+		        open="stock_keeping_unit in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeUpcs != null">
+        	AND p.id IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="includeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeUpcs != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_upcs WHERE upc_id IN (
+        		SELECT id FROM upcs WHERE
+        		<foreach item="item" index="index" collection="excludeUpcs"
+		        open="upc in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeModels != null">
+        	AND p.id IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="includeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeModels != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_models WHERE model_id IN (
+        		SELECT id FROM models WHERE
+        		<foreach item="item" index="index" collection="excludeModels"
+		        open="model in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="includeIsbns != null">
+        	AND p.id IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="includeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="excludeIsbns != null">
+        	AND p.id NOT IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (
+        		SELECT id FROM isbns WHERE
+        		<foreach item="item" index="index" collection="excludeIsbns"
+		        open="isbn in (" separator="," close=")" nullable="true">
+		          #{item}
+		    	</foreach>))
+        </if>
+        <if test="filter != null">
+           	AND p.id IN (
+			<if test="locale != null">
+				SELECT product_id FROM search."${locale}"
+				WHERE text &amp;@* #{filter}
+				AND random() &lt; ${randomValue}
+	           	<if test="limit != null">LIMIT #{limit}</if>
+	        	<if test="offset != null">OFFSET #{offset}</if> 
+
+			</if>
+			<if test="locales != null">
+				<foreach item="item" index="index" collection="locales" open="" separator="UNION" close="" nullable="true">
+					SELECT product_id FROM search."${item}"
+					WHERE text &amp;@* #{filter}
+					AND random() &lt; ${randomValue}
+		    	</foreach>
+		    	<if test="limit != null">LIMIT #{limit}</if>
+	        	<if test="offset != null">OFFSET #{offset}</if> 
+	    	</if>)
+        </if>
+        <if test="filter == null">
+        	AND random() &lt; ${randomValue}
+        	<if test="limit != null">LIMIT #{limit}</if>
+        	<if test="offset != null">OFFSET #{offset}</if>
+        </if>
+    </select>
+    
+    <select id="getSearchLandingProductsForStoreId" resultMap="SearchResultMap">
+    	SELECT pl.id AS location_id, pl.product_id AS id, pl.currency, pl.base_price, pl.latitude, pl.longitude, p.category, p.health_score, p.efficiency_score,p.eco_score,p.rating
+    	FROM products_locations pl
+    	JOIN products p ON pl.product_id = p.id AND p.has_images = true
+		AND pl.store_id = #{storeId} 
+		AND random() &lt; 0.1 
+		LIMIT 5;
+    </select>
+    
+    <select id="getSearchLandingProductsLight" resultMap="SearchResultMap">
+    	SELECT pl.* FROM (SELECT id AS location_id,
+    	       product_id AS id,
+    	       base_price,
+    	       currency 
+    	FROM products_locations TABLESAMPLE SYSTEM (1)
+    	WHERE random() &lt; 0.02 
+    	<if test="currency != null">AND currency = #{currency}</if>) pl
+    	JOIN products p ON pl.id = p.id
+		WHERE p.has_images = true 
+    	<if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getSearchLandingProducts" resultMap="SearchResultMap">
+        SELECT llp.*,
+        	   pi.is_main AS product_image_is_main,
+		       pi.relative_location AS product_image_relative_location,
+		       pi.id AS product_image_id 
+        FROM (SELECT pl.product_id AS id,
+	       	   pl.id AS location_id,
+	       	   pl.base_price,
+	       	   pl.currency,
+		       pd.title,
+		       pd.locale
+		FROM products p
+		LEFT JOIN products_locations pl ON pl.product_id = p.id
+		LEFT JOIN products_descriptions pd ON pd.product_id = p.id <if test="locale != null">AND pd.locale = '${locale}'</if>
+ 		WHERE p.has_images = TRUE
+ 		AND p.discontinued = FALSE
+ 		AND pl.base_price IS NOT NULL
+ 		AND pl.base_price > 0
+ 		AND pd.title IS NOT NULL
+ 		<if test="currency != null">AND pl.currency = #{currency}</if>
+ 		AND random() &lt; 0.02
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>) llp
+        LEFT JOIN products_images pi ON pi.product_id = llp.id AND pi.id = (SELECT m.id FROM (SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = llp.id 
+																							AND is_main = true
+																							UNION SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = llp.id
+																							AND is_main = false
+																							order by is_main DESC
+																							LIMIT 1) AS m)
+    </select>
+
+    <select id="searchProductByCode" resultMap="SearchResultMap">
+        SELECT p.id,
+	       	   p.category,
+	       	   p.rating,
+	       	   p.health_score,
+	       	   p.efficiency_score,
+	       	   p.eco_score,
+	       	   pl.id AS location_id,
+	       	   pl.base_price,
+	       	   pl.price_100,
+		       pl.quantity,
+		       pl.latitude,
+		       pl.longitude,
+		       pl.currency,
+		       pl.aisle,
+		       pl.store_id,
+		       pl.username,
+		       pl.update_time,
+		       s.name AS store_name,
+		       s.address AS store_address,
+		       pd.title,
+		       pd.short_description,
+		       calculate_distance(pl.latitude, pl.longitude, #{currentLatitude}, #{currentLongitude}, 'K') AS distance,
+		       pi.is_main AS product_image_is_main,
+		       pi.relative_location AS product_image_relative_location,
+		       pi.id AS product_image_id,
+		       pd.locale
+		FROM products p
+		LEFT JOIN products_locations pl ON pl.product_id = p.id<if test="maxLatitude != null"> AND (pl.latitude &lt;= ${maxLatitude} OR pl.latitude IS NULL)</if> 
+        <if test="minLatitude != null"> AND (pl.latitude &gt;= ${minLatitude} OR pl.latitude IS NULL)</if>
+        <if test="maxLongitude != null"> AND (pl.longitude &lt;= ${maxLongitude} OR pl.longitude IS NULL)</if> 
+        <if test="minLongitude != null"> AND (pl.longitude &gt;= ${minLongitude} OR pl.longitude IS NULL)</if>
+        LEFT JOIN stores s ON s.id = pl.store_id
+		LEFT JOIN products_descriptions pd ON pd.product_id = p.id <if test="locale != null">AND pd.locale = '${locale}'</if>
+		LEFT JOIN products_images pi ON pi.product_id = p.id AND pi.id = (SELECT m.id FROM (SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = p.id 
+																							AND is_main = true
+																							UNION SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = p.id
+																							AND is_main = false
+																							order by is_main DESC
+																							LIMIT 1) AS m)
+		WHERE (p.id IN (SELECT product_id FROM products_upcs WHERE upc_id IN (SELECT id FROM upcs WHERE upc = #{code}))  OR 
+			   p.id IN (SELECT product_id FROM products_isbns WHERE isbn_id IN (SELECT id FROM isbns WHERE isbn = #{code})))
+		ORDER BY distance NULLS LAST
+        LIMIT 1
+        OFFSET 0
+    </select>
+    
+    <select id="searchProductByLocationId" resultMap="SearchResultMap">
+        SELECT p.id,
+	       	   p.category,
+	       	   p.rating,
+	       	   p.health_score,
+	       	   p.efficiency_score,
+	       	   p.eco_score,
+	       	   pl.id AS location_id,
+	       	   pl.base_price,
+	       	   pl.price_100,
+		       pl.quantity,
+		       pl.latitude,
+		       pl.longitude,
+		       pl.currency,
+		       pl.aisle,
+		       pl.store_id,
+		       pl.username,
+		       pl.update_time,
+		       s.name AS store_name,
+		       s.address AS store_address,
+		       pd.title,
+		       pd.short_description,
+		       <if test="currentLatitude != null and currentLongitude != null">
+		       calculate_distance(pl.latitude, pl.longitude, #{currentLatitude}, #{currentLongitude}, 'K') AS distance,
+		       </if>
+		       pi.is_main AS product_image_is_main,
+		       pi.relative_location AS product_image_relative_location,
+		       pi.id AS product_image_id,
+		       pd.locale
+		FROM products p
+		LEFT JOIN products_locations pl ON pl.product_id = p.id
+		LEFT JOIN stores s ON s.id = pl.store_id
+		LEFT JOIN products_descriptions pd ON pd.product_id = p.id <if test="locale != null">AND pd.locale = '${locale}'</if>
+		LEFT JOIN products_images pi ON pi.product_id = p.id AND pi.id = (SELECT m.id FROM (SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = p.id 
+																							AND is_main = true
+																							UNION SELECT id, is_main 
+																							FROM products_images 
+																							WHERE product_id = p.id
+																							AND is_main = false
+																							order by is_main DESC
+																							LIMIT 1) AS m)
+		WHERE pl.id = #{locationId}
+        LIMIT 1
+    </select>
+    
+    <insert id="createSearchTextEntry" parameterType="com.kp.mw.db.dbos.SearchTextDBO">
+        INSERT INTO search."${search.locale}" (id, product_id, text, username, creation_time, update_time)
+        VALUES (#{search.id}, #{search.productId}, #{search.text}, #{search.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        ON CONFLICT (product_id) DO UPDATE 
+     	SET text = EXCLUDED.text, update_time = CURRENT_TIMESTAMP
+    </insert>
+    
+    
+</mapper>

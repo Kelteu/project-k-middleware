@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.StoresRatingsMapper">
+	<resultMap id="StoreRatingResultMap" type="com.kp.mw.db.dbos.StoreRatingDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="storeId" column="store_id"/>
+        <result property="title" column="title"/>
+        <result property="description" column="description"/>
+        <result property="locale" column="locale"/>
+        <result property="score" column="score"/>
+     </resultMap>
+     
+      <insert id="createStoreRating" parameterType="com.kp.mw.db.dbos.StoreRatingDBO">
+        INSERT INTO stores_ratings (id, store_id, username, creation_time, update_time, title, description, locale, score)
+        VALUES (#{rating.id}, #{rating.storeId}, #{rating.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{rating.title}, #{rating.description}, #{rating.locale}, #{rating.score})
+     </insert>
+     
+     <select id="getStoreRating" resultMap="StoreRatingResultMap">
+        SELECT * FROM stores_ratings
+        WHERE id = #{ratingId}
+     </select>
+     
+     <update id="updateStoreRating" parameterType="com.kp.mw.db.dbos.StoreRatingDBO">
+        UPDATE stores_ratings 
+        SET update_time = CURRENT_TIMESTAMP, title = #{rating.title}, description = #{rating.description}, locale = #{rating.locale}, score = #{rating.score}
+        WHERE id = #{rating.id}
+        AND username = #{rating.username}
+     </update>
+     
+     <select id="getStoreRatings" resultMap="StoreRatingResultMap">
+        SELECT *
+        FROM stores_ratings
+        WHERE store_id = #{storeId}
+        <if test="locale != null">AND locale = #{locale}</if>
+        <choose>
+           <when test="sort != null">
+               ORDER BY ${sort}
+           </when>
+           <otherwise>ORDER BY score</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getStoreRatingsCount" resultType="Integer">
+        SELECT count(*) FROM stores_ratings
+        WHERE store_id = #{storeId}
+        <if test="locale != null">AND locale = #{locale}</if>
+    </select>
+    
+    <select id="userStoreRatingsCount" resultType="Integer">
+    	SELECT count(*) FROM stores_ratings 
+    	WHERE store_id = #{storeId} 
+    	AND username = #{username};
+    </select>
+    
+     <update id="setStoreRating">
+     	UPDATE stores
+		SET rating = #{rating}
+		WHERE id = #{id}
+		OR (false AND 'xignore' = 'ignore');
+     </update>
+     
+     <select id="calculateStoreRatingScore" resultType="Integer">
+    	SELECT AVG(score) 
+    	FROM stores_ratings
+    	WHERE store_id = #{storeId};
+    </select>
+    
+    <select id="getStoreRatingScore" resultType="Integer">
+    	SELECT score 
+    	FROM stores
+    	WHERE id = #{storeId};
+    </select>
+</mapper>

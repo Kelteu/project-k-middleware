@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsInstructionsMapper">
+	<resultMap id="ProductInstructionResultMap" type="com.kp.mw.db.dbos.ProductInstructionDBO">
+        <id property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="locale" column="locale"/>
+        <result property="instructions" column="instructions"/>
+    </resultMap>
+    
+    <resultMap id="ProductInstructionChangeResultMap" type="com.kp.mw.dtos.ProductInstructionChangeDTO">
+        <result property="productId" column="product_id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="locale" column="locale"/>
+        <result property="instructions" column="instructions"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+    
+    <insert id="createProductInstruction" parameterType="com.kp.mw.db.dbos.ProductInstructionDBO">
+        INSERT INTO products_instructions (id, username, creation_time, update_time, product_id, locale, instructions, commit_id)
+        VALUES (#{pi.id}, #{pi.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{pi.productId}, #{pi.locale}, #{pi.instructions}, #{pi.commitId})
+        ON CONFLICT ON CONSTRAINT products_instructions_product_id_locale_key 
+		DO NOTHING;
+    </insert>
+    
+    <select id="getProductInstructionById" resultMap="ProductInstructionResultMap">
+        SELECT * FROM products_instructions
+        WHERE id = #{piId}
+    </select>
+
+    <select id="getProductInstruction" resultMap="ProductInstructionResultMap">
+        SELECT * FROM products_instructions
+        WHERE product_id = #{productId}
+        AND locale = #{locale}
+    </select>
+    
+    <select id="getProductInstructions" resultMap="ProductInstructionResultMap">
+        SELECT * FROM products_instructions
+        WHERE product_id = #{productId}
+    </select>
+    
+    <update id="updateProductInstruction" parameterType="com.kp.mw.db.dbos.ProductInstructionDBO">
+        UPDATE products_instructions 
+        SET username = #{pi.username}, update_time = CURRENT_TIMESTAMP, instructions = #{pi.instructions}, commit_id = #{pi.commitId}
+        WHERE id = #{pi.id}
+    </update>
+    
+    <select id="getProductInstructionChangeHistory" resultMap="ProductInstructionChangeResultMap">
+        SELECT * FROM versioning.products_instructions
+        WHERE product_id = #{productId}
+        AND locale = #{locale}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductInstructionChangeHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_instructions
+        WHERE product_id = #{productId}
+        AND locale = #{locale}
+    </select>
+</mapper>

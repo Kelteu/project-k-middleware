@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.TaxesMapper">
+    <resultMap id="TaxResultMap" type="com.kp.mw.db.dbos.TaxDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="name" column="name"/>
+        <result property="fiscalRegion" column="fiscal_region"/>
+        <result property="value" column="value"/>
+        <result property="isPercentage" column="is_percentage"/>
+        <result property="areaCovered" column="area_covered"/>
+        <result property="maxLatitude" column="max_latitude"/>
+        <result property="minLatitude" column="min_latitude"/>
+        <result property="maxLongitude" column="max_longitude"/>
+        <result property="minLongitude" column="min_longitude"/>
+     </resultMap>
+     
+     <resultMap id="TaxVersioningResultMap" type="com.kp.mw.db.dbos.TaxVersioningDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="name" column="name"/>
+        <result property="fiscalRegion" column="fiscal_region"/>
+        <result property="value" column="value"/>
+        <result property="isPercentage" column="is_percentage"/>
+        <result property="areaCovered" column="area_covered"/>
+        <result property="maxLatitude" column="max_latitude"/>
+        <result property="minLatitude" column="min_latitude"/>
+        <result property="maxLongitude" column="max_longitude"/>
+        <result property="minLongitude" column="min_longitude"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <resultMap id="TaxDTOResultMap" type="com.kp.mw.dtos.TaxDTO">
+     	<id property="id" column="id"/>
+     	<result property="locationId" column="location_id"/>
+        <result property="value" column="value"/>
+        <result property="isPercentage" column="is_percentage"/>
+        <result property="areaCoveredString" column="area_covered"/>
+        <result property="fiscalRegion" column="fiscal_region"/>
+     </resultMap>
+     
+     <select id="getTaxById" resultMap="TaxResultMap">
+        SELECT * FROM taxes
+        WHERE id = #{taxId}
+     </select>
+     
+     <select id="getTax" resultMap="TaxResultMap">
+        SELECT * FROM taxes
+        WHERE name = #{name}
+        AND value = #{value}
+        AND is_percentage = #{isPercentage}
+        AND fiscal_region ILIKE #{fiscalRegion}
+     </select>
+     
+     <select id="getTaxesByFiscalRegion" resultMap="TaxResultMap">
+        SELECT * FROM taxes
+        WHERE fiscal_region ILIKE #{fiscalRegion}
+     </select>
+     
+     <select id="getTaxes" resultMap="TaxResultMap">
+        SELECT * FROM taxes
+        WHERE 1 = 1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+        		AND (name ILIKE #{pattern} OR fiscal_region ILIKE #{pattern})
+        </if>
+        <choose>
+           <when test="sort != null">
+               ORDER BY ${sort}
+           </when>
+           <otherwise>ORDER BY name</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getTaxesCount" resultType="Integer">
+        SELECT count(*) FROM taxes
+        WHERE 1 = 1
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+        		AND (name ILIKE #{pattern} OR fiscal_region ILIKE #{pattern})
+        </if>
+    </select>
+
+     <insert id="createTax" parameterType="com.kp.mw.db.dbos.TaxDBO">
+        INSERT INTO taxes (id, username, creation_time, update_time, name, fiscal_region, value, is_percentage, area_covered, max_latitude, min_latitude, max_longitude, min_longitude, commit_id)
+        VALUES (#{tax.id}, #{tax.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{tax.name}, #{tax.fiscalRegion}, #{tax.value}, #{tax.isPercentage}, #{tax.areaCovered}, #{tax.maxLatitude}, #{tax.minLatitude}, #{tax.maxLongitude}, #{tax.minLongitude}, #{tax.commitId})
+     </insert>
+    
+     <update id="updateTax" parameterType="com.kp.mw.db.dbos.TaxDBO">
+        UPDATE taxes 
+        SET username = #{tax.username}, update_time = CURRENT_TIMESTAMP, name = #{tax.name}, fiscal_region = #{tax.fiscalRegion}, value = #{tax.value}, is_percentage = #{tax.isPercentage}, area_covered = #{tax.areaCovered}, max_latitude = #{tax.maxLatitude}, min_latitude = #{tax.minLatitude}, max_longitude = #{tax.maxLongitude}, min_longitude = #{tax.minLongitude}, commit_id = #{tax.commitId}
+        WHERE id = #{tax.id}
+     </update>
+    
+     <insert id="addTaxToLocation">
+        INSERT INTO products_locations_taxes (location_id, tax_id, username, commit_id, creation_time)
+        VALUES (#{locationId}, #{taxId}, #{username}, #{commitId}, CURRENT_TIMESTAMP)
+        ON CONFLICT ON CONSTRAINT products_locations_taxes_location_id_tax_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeTaxFromLocation">
+        DELETE FROM products_locations_taxes 
+        WHERE location_id = #{locationId} 
+        AND tax_id = #{taxId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <insert id="addTaxToProduct">
+        INSERT INTO products_taxes (product_id, tax_id, username, commit_id, creation_time)
+        VALUES (#{productId}, #{taxId}, #{username}, #{commitId}, CURRENT_TIMESTAMP)
+        ON CONFLICT ON CONSTRAINT products_taxes_product_id_tax_id_key 
+		DO NOTHING;
+     </insert>
+     
+     <delete id="removeTaxFromProduct">
+        DELETE FROM products_taxes 
+        WHERE product_id = #{productId} 
+        AND tax_id = #{taxId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getTaxesByLocationId" resultMap="TaxDTOResultMap">
+     	SELECT t.* FROM products_locations_taxes plt
+		LEFT JOIN taxes t ON t.id = plt.tax_id
+		WHERE plt.location_id = #{locationId};
+     </select>
+     
+     <select id="getProducTaxesByProductIdAndFiscalregions" resultMap="TaxDTOResultMap">
+     	SELECT t.* FROM products_taxes pt
+		LEFT JOIN taxes t ON t.id = pt.tax_id
+		WHERE pt.product_id = #{productId}
+		<if test="fiscalRegions != null">
+			<foreach item="item" index="index" collection="fiscalRegions"
+	        	open="AND t.fiscal_region IN (" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+    	</if>;
+     </select>
+     
+     <select id="getProducTaxesByProductIdAndCoordinates" resultMap="TaxDTOResultMap">
+     	SELECT t.* FROM products_taxes pt
+		LEFT JOIN taxes t ON t.id = pt.tax_id
+		WHERE pt.product_id = #{productId}
+		AND t.max_latitude &gt;= #{latitude}
+		AND t.min_latitude &lt;= #{latitude}
+		AND t.max_longitude &gt;= #{longitude}
+		AND t.min_longitude &lt;= #{longitude}
+     </select>
+     
+     <select id="getTaxesByLocationIds" resultMap="TaxDTOResultMap">
+     	SELECT plt.location_id,
+     		   t.* FROM products_locations_taxes plt
+		LEFT JOIN taxes t ON t.id = plt.tax_id
+		WHERE
+		<foreach item="item" index="index" collection="locationIds"
+        	open="plt.location_id in (" separator="," close=")" nullable="true">
+          #{item}
+    	</foreach>;
+     </select>
+     
+      <select id="getTaxHistory" resultMap="TaxVersioningResultMap">
+        SELECT * FROM versioning.taxes
+        WHERE 1 = 1
+        AND id = #{taxId}
+        <choose>
+           <when test="sort != null">
+               ORDER BY ${sort}
+           </when>
+           <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getTaxHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.taxes
+        WHERE 1 = 1
+        AND id = #{taxId}
+    </select>
+     
+</mapper>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.UsersPermissionsMapper">
+    <resultMap id="UserPermissionResult" type="com.kp.mw.db.dbos.UserPermissionDBO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="permission" column="permission"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="assignedBy" column="operator"/>
+        <result property="isLocked" column="is_locked"/>
+    </resultMap>
+
+    <select id="getUserPermissions" resultMap="UserPermissionResult">
+        SELECT *
+        FROM users.users_permissions
+		WHERE user_id = #{userId}
+    </select>
+    
+     <insert id="assignPermissionToUser" parameterType="com.kp.mw.db.dbos.UserPermissionDBO">
+        INSERT INTO users.users_permissions (id, user_id, permission, operator, creation_time)
+        VALUES (#{userPermission.id}, #{userPermission.userId}, #{userPermission.permission}, #{userPermission.assignedBy}, CURRENT_TIMESTAMP)
+        ON CONFLICT (user_id, permission) DO NOTHING;
+    </insert>
+
+	<delete id="removeUserPrmission">
+        DELETE FROM users.users_permissions
+        WHERE user_id = #{userId}
+        AND permission = #{permission}
+        AND is_locked = false
+        OR (false AND 'xusername' = '${xusername}')
+     </delete>
+
+</mapper>

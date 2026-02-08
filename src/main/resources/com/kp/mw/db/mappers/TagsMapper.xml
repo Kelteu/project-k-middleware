@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.TagsMapper">
+    <resultMap id="TagResultMap" type="com.kp.mw.db.dbos.TagDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+     </resultMap>
+     
+     <resultMap id="TagChangeResultMap" type="com.kp.mw.dtos.TagChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+
+     <insert id="createTag" parameterType="com.kp.mw.db.dbos.TagDBO">
+        INSERT INTO tags (id, username, creation_time, update_time, value, locale, key, commit_id)
+        VALUES (#{tag.id}, #{tag.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{tag.value}, #{tag.locale}, MD5(#{tag.value} || #{tag.locale}), #{tag.commitId})
+     </insert>
+     
+     <update id="updateTag" parameterType="com.kp.mw.db.dbos.TagDBO">
+        UPDATE tags 
+        SET username = #{tag.username}, update_time = CURRENT_TIMESTAMP, value = #{tag.value}, key = MD5(#{tag.value} || #{tag.locale}), commit_id = #{tag.commitId}
+        WHERE id = #{tag.id}
+     </update>
+     
+      <select id="getTagById" resultMap="TagResultMap">
+        SELECT * FROM tags
+        WHERE id = #{tagId}
+     </select>
+     
+     <select id="getTagByKeyValueAndLocale" resultMap="TagResultMap">
+        SELECT * FROM tags
+        WHERE key = MD5(#{value} || #{locale})
+        AND locale = #{locale}
+     </select>
+     
+     <select id="getTagByValueAndLocale" resultMap="TagResultMap">
+        SELECT * FROM tags
+        WHERE value = #{value}
+        AND locale = #{locale}
+     </select>
+     
+     <select id="getDuplicateTags" resultMap="TagResultMap">
+        SELECT * FROM tags
+        WHERE value = #{value}
+        AND locale = #{locale}
+     </select>
+
+     <select id="getProductTags" resultMap="TagResultMap">
+        SELECT t.id, t.value, t.locale, pt.username, pt.creation_time FROM tags t
+        JOIN products_tags pt ON pt.tag_id = t.id
+        WHERE pt.product_id = #{productId}
+        AND t.locale = #{locale}
+     </select>
+     
+     <select id="getAllProductTags" resultMap="TagResultMap">
+        SELECT t.id, t.value, t.locale, pt.username, pt.creation_time FROM tags t
+        JOIN products_tags pt ON pt.tag_id = t.id
+        WHERE pt.product_id = #{productId}
+     </select>
+     
+     <select id="getTags" resultMap="TagResultMap">
+        SELECT * FROM tags
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(value)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getTagsCount" resultType="Integer">
+        SELECT count(*) FROM tags
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+            <bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <insert id="addTagToProduct">
+        INSERT INTO products_tags (tag_id, product_id, username, commit_id, creation_time)
+        VALUES (#{tagId}, #{productId}, #{username}, #{commitId}, CURRENT_TIMESTAMP)
+        ON CONFLICT ON CONSTRAINT products_tags_product_id_tag_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeTagFromProduct">
+        DELETE FROM products_tags 
+        WHERE tag_id = #{tagId} 
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <delete id="deleteTag">
+        DELETE FROM tags 
+        WHERE id = #{tagId} 
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductTagsHistory" resultMap="TagChangeResultMap">
+        SELECT pt.*, t.value, t.locale FROM versioning.products_tags pt
+        LEFT JOIN LATERAL (SELECT * FROM versioning.tags ta WHERE ta.id = pt.tag_id limit 1 ) t ON true
+        WHERE pt.product_id = #{productId}
+        AND t.locale = #{locale}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pt.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductTagsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_tags pt
+        LEFT JOIN LATERAL (SELECT * FROM versioning.tags ta WHERE ta.id = pt.tag_id limit 1 ) t ON true
+        WHERE pt.product_id = #{productId}
+        AND t.locale = #{locale}
+    </select>
+</mapper>

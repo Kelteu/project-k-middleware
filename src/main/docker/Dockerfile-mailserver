@@ -1,0 +1,2 @@
+#https://hub.docker.com/r/stalwartlabs/mail-server/tags
+FROM stalwartlabs/mail-server:v0.8.5

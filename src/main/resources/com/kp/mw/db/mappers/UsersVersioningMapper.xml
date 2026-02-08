@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.UsersVersioningMapper">
+	<update id="removeUserBrandsReferences">
+     	UPDATE "versioning".brands
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserContentsReferences">
+     	UPDATE "versioning".contents
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserCountriesReferences">
+     	UPDATE "versioning".countries
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserIsbnsReferences">
+     	UPDATE "versioning".isbns
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserLabelsReferences">
+     	UPDATE "versioning".labels
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserModelsReferences">
+     	UPDATE "versioning".models
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserNutrientsNamesReferences">
+     	UPDATE "versioning".nutrients_names
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProducersReferences">
+     	UPDATE "versioning".producers
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProducersImagesReferences">
+     	UPDATE "versioning".producers_images
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsReferences">
+     	UPDATE "versioning".products
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsBrandsReferences">
+     	UPDATE "versioning".products_brands
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsContentsReferences">
+     	UPDATE "versioning".products_contents
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsCountriesReferences">
+     	UPDATE "versioning".products_countries
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsDescriptionsReferences">
+     	UPDATE "versioning".products_descriptions
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsImagesReferences">
+     	UPDATE "versioning".products_images
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsInstructionsReferences">
+     	UPDATE "versioning".products_instructions
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsIsbnsReferences">
+     	UPDATE "versioning".products_isbns
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsLabelsReferences">
+     	UPDATE "versioning".products_labels
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsLocationsReferences">
+     	UPDATE "versioning".products_locations
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsLocationsTaxesReferences">
+     	UPDATE "versioning".products_locations_taxes
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsModelsReferences">
+     	UPDATE "versioning".products_models
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsNutritionFactsReferences">
+     	UPDATE "versioning".products_nutrition_facts
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsProducersReferences">
+     	UPDATE "versioning".products_producers
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsSkusReferences">
+     	UPDATE "versioning".products_skus
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsSoldInReferences">
+     	UPDATE "versioning".products_sold_in_countries
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsTagsReferences">
+     	UPDATE "versioning".products_tags
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsTaxesReferences">
+     	UPDATE "versioning".products_taxes
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserProductsUpcsReferences">
+     	UPDATE "versioning".products_upcs
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserSkusReferences">
+     	UPDATE "versioning".skus
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserStoresReferences">
+     	UPDATE "versioning".stores
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserStoresImagesReferences">
+     	UPDATE "versioning".stores_images
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserTagsReferences">
+     	UPDATE "versioning".tags
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserTaxesReferences">
+     	UPDATE "versioning".taxes
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <update id="removeUserUpcsReferences">
+     	UPDATE "versioning".upcs
+     	SET username = #{newUsername}
+     	WHERE username = #{oldUsername}
+     </update>
+     
+     <delete id="removeUserPermissionsReferences">
+        DELETE FROM "versioning".users_permissions
+        WHERE user_id = #{userId}
+     </delete>
+
+</mapper>

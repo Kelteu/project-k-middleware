@@ -1,0 +1,2 @@
+FROM willfarrell/autoheal:1.2.0
+#FROM willfarrell/autoheal:latest

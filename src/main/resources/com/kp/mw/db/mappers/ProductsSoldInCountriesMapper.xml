@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsSoldInCountriesMapper">
+    <resultMap id="CountryResultMap" type="com.kp.mw.db.dbos.CountryDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="value" column="value"/>
+        <result property="iso2" column="iso_2"/>
+     </resultMap>
+     
+     <resultMap id="SoldInChangeResultMap" type="com.kp.mw.dtos.SoldInChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="value" column="value"/>
+        <result property="iso2" column="iso_2"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <select id="getProductSoldInCountries" resultMap="CountryResultMap">
+     	SELECT c.id, c.value, c.iso_2, c.currency, c.has_financial_divisions, c.is_country, c.parent, pc.username, pc.creation_time FROM countries c
+        JOIN products_sold_in_countries pc ON pc.country_id = c.id
+        WHERE pc.product_id = #{productId}
+     </select>
+     
+     <insert id="addSoldInCountryToProduct">
+        INSERT INTO products_sold_in_countries (country_id, product_id, username, commit_id, creation_time)
+        VALUES (#{countryId}, #{productId}, #{username}, #{commitId}, CURRENT_TIMESTAMP)
+        ON CONFLICT ON CONSTRAINT products_sold_in_countries_product_id_country_id_key 
+		DO NOTHING;
+     </insert>
+    
+     <delete id="removeSoldInCountryFromProduct">
+        DELETE FROM products_sold_in_countries 
+        WHERE country_id = #{countryId} 
+        AND product_id = #{productId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getProductSoldInChangesHistory" resultMap="SoldInChangeResultMap">
+        SELECT ps.*, c.value, c.iso_2 FROM versioning.products_sold_in_countries ps
+        LEFT JOIN versioning.countries c ON c.id = ps.country_id
+        WHERE ps.product_id = #{productId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY ps.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductSoldInChangesHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_sold_in_countries ps
+        LEFT JOIN versioning.countries c ON c.id = ps.country_id
+        WHERE ps.product_id = #{productId}
+    </select>
+</mapper>

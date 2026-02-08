@@ -1,0 +1,8 @@
+--// Increase store ratings columns.
+-- Migration SQL that makes the change goes here.
+ALTER TABLE stores_ratings ALTER COLUMN description TYPE varchar(1000);
+ALTER TABLE stores_ratings ALTER COLUMN title TYPE varchar(150);
+
+--//@UNDO
+-- SQL to undo the change goes here.
+

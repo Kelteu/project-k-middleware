@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.PlansMapper">
+    <resultMap id="PlanResultMap" type="com.kp.mw.dtos.PlanDTO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="pricePerMonth" column="price_per_month"/>
+        <result property="shoppingLists" column="shopping_lists"/>
+        <result property="usersPerList" column="users_per_list"/>
+        <result property="adsVisible" column="ads_visible"/>
+        <result property="order" column="plan_order"/>
+        <result property="currencisCount" column="currencis_count"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="sortMaxDistance" column="sort_max_distance"/>
+     </resultMap>
+
+      <select id="getPlans" resultMap="PlanResultMap">
+        SELECT * from management.plans
+     </select>
+     
+     <select id="getPlanByName" resultMap="PlanResultMap">
+        SELECT * from management.plans
+        WHERE name = #{name}
+     </select>
+     
+</mapper>

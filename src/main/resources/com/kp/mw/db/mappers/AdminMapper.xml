@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.AdminMapper">
+
+	<resultMap id="ReportResultMap" type="com.kp.mw.db.dbos.ReportDBO">
+		<id property="id" column="id"/>
+		<result property="entityId" column="entity_id"/>
+        <result property="reporter" column="reporter"/>
+        <result property="message" column="message"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+     </resultMap>
+
+	<resultMap id="ReportedEntryResultMap" type="com.kp.mw.db.dbos.ReportedEntryDBO">
+		<id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <collection property="reports" resultMap="ReportResultMap" columnPrefix="r_"/>
+     </resultMap>
+     
+     <select id="getAllReportedProducts" resultMap="ReportedEntryResultMap">
+        SELECT *, pd.title FROM (SELECT p.id,
+        p.creation_time,
+        p.update_time,
+        r.id as r_id,
+        r.product_id as r_entity_id,
+        r.reporter as r_reporter,
+        r.message as r_message,
+        r.creation_time as r_creation_time,
+        r.update_time as r_update_time
+        FROM products p
+        JOIN products_reportings r ON r.product_id = p.id
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY p.creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>) p
+        LEFT JOIN products_descriptions pd ON pd.product_id = p.id AND pd.locale = 'en'
+     </select>
+     
+     <select id="getAllReportedProductsCount" resultType="Integer">
+        SELECT count(*) FROM products p
+        JOIN products_reportings r ON r.product_id = p.id
+     </select>
+     
+     <select id="getAllReportedStores" resultMap="ReportedEntryResultMap">
+        SELECT p.id,
+        concat(p.name, ' : ', p.address) AS title,
+        p.creation_time,
+        p.update_time,
+        r.id as r_id,
+        r.store_id as r_entity_id,
+        r.reporter as r_reporter,
+        r.message as r_message,
+        r.creation_time as r_creation_time,
+        r.update_time as r_update_time
+        FROM stores p
+        JOIN stores_reportings r ON r.store_id = p.id
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY p.creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getAllReportedStoresCount" resultType="Integer">
+        SELECT count(*) FROM stores s
+        JOIN stores_reportings r ON r.store_id = s.id
+     </select>
+     
+     <select id="getAllReportedProducers" resultMap="ReportedEntryResultMap">
+        SELECT p.id,
+        concat(p.name, ' : ', p.address) AS title,
+        p.creation_time,
+        p.update_time,
+        r.id as r_id,
+        r.producer_id as r_entity_id,
+        r.reporter as r_reporter,
+        r.message as r_message,
+        r.creation_time as r_creation_time,
+        r.update_time as r_update_time
+        FROM producers p
+        JOIN producers_reportings r ON r.producer_id = p.id
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY p.creation_time NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getAllReportedProducersCount" resultType="Integer">
+        SELECT count(*) FROM producers p
+        JOIN producers_reportings r ON r.producer_id = p.id
+     </select>
+     
+
+     
+</mapper>

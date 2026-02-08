@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.NutritionFactsMapper">
+	<resultMap id="NutrientNameResultMap" type="com.kp.mw.db.dbos.NutrientNameDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="value" column="value"/>
+        <result property="locale" column="locale"/>
+     </resultMap>
+     
+     <resultMap id="ProductNutritionFactResultMap" type="com.kp.mw.db.dbos.ProductNutritionFactDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="nutrientNameId" column="nutrient_name_id"/>
+        <result property="value" column="value"/>
+        <result property="dailyValuePercentage" column="daily_value_percentage"/>
+        <result property="valueUnit" column="value_unit"/>
+        <result property="locale" column="locale"/>
+        <result property="displayOrder" column="display_order"/>
+        <result property="indent" column="indent"/>
+        <result property="nutrientName" column="nutrient_name"/>
+     </resultMap>
+     
+     <resultMap id="ProductNutritionFactChangeResultMap" type="com.kp.mw.dtos.ProductNutritionFactChangeDTO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="nutrientNameId" column="nutrient_name_id"/>
+        <result property="value" column="value"/>
+        <result property="dailyValuePercentage" column="daily_value_percentage"/>
+        <result property="valueUnit" column="value_unit"/>
+        <result property="locale" column="locale"/>
+        <result property="displayOrder" column="display_order"/>
+        <result property="indent" column="indent"/>
+        <result property="nutrientName" column="nutrient_name"/>
+        <result property="action" column="action"/>
+        <result property="commitId" column="commit_id"/>
+     </resultMap>
+     
+     <select id="getNutrientNames" resultMap="NutrientNameResultMap">
+        SELECT * FROM nutrients_names
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="since != null">AND update_time &gt;= #{since}</if>
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY length(value)</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getNutrientsNamesCount" resultType="Integer">
+        SELECT count(*) FROM nutrients_names
+        WHERE 1=1
+        <if test="locale != null">AND locale = #{locale}</if>
+        <if test="filter != null">
+        	<bind name="pattern" value="'%' + filter + '%'" />
+	           	AND value ILIKE #{pattern}
+        </if>
+     </select>
+     
+     <select id="getNutrientNameById" resultMap="NutrientNameResultMap">
+      	SELECT * FROM nutrients_names
+        WHERE id = #{nutrientId}
+     </select>
+     
+     <select id="getNutrientByNameAndLocale" resultMap="NutrientNameResultMap">
+      	SELECT * FROM nutrients_names
+        WHERE value = #{name}
+        AND locale = #{locale}
+     </select>
+     
+     <insert id="addNutritionFact" parameterType="com.kp.mw.db.dbos.ProductNutritionFactDBO">
+        INSERT INTO products_nutrition_facts (id, product_id, username, creation_time, update_time, value, value_unit, daily_value_percentage, indent, display_order, nutrient_name_id, commit_id)
+        VALUES (#{pnf.id}, #{pnf.productId}, #{pnf.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{pnf.value}, #{pnf.valueUnit}, #{pnf.dailyValuePercentage}, #{pnf.indent}, #{pnf.displayOrder}, #{pnf.nutrientNameId}, #{pnf.commitId})
+        ON CONFLICT (product_id, nutrient_name_id) DO UPDATE SET username =  #{pnf.username}, value = #{pnf.value}, value_unit = #{pnf.valueUnit}, daily_value_percentage = #{pnf.dailyValuePercentage}, indent = #{pnf.indent}, display_order = #{pnf.displayOrder}, update_time = CURRENT_TIMESTAMP
+     </insert>
+     
+     <select id="getNutritionFact" resultMap="ProductNutritionFactResultMap">
+      	SELECT * FROM products_nutrition_facts
+        WHERE id = #{nutritionFactId}
+     </select>
+
+     <update id="updateNutritionFact" parameterType="com.kp.mw.db.dbos.ProductNutritionFactDBO">
+        UPDATE products_nutrition_facts 
+        SET username = #{pnf.username}, indent = #{pnf.indent}, display_order = #{pnf.displayOrder}, update_time = CURRENT_TIMESTAMP, value = #{pnf.value}, value_unit = #{pnf.valueUnit}, daily_value_percentage = #{pnf.dailyValuePercentage}, commit_id = #{pnf.commitId}                    
+        WHERE id = #{pnf.id}
+     </update>
+
+     <delete id="removeNutricionFact">
+        DELETE FROM products_nutrition_facts 
+        WHERE id = #{nutritionFactId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+     </delete>
+     
+     <select id="getLocaleProductNutritionFacts" resultMap="ProductNutritionFactResultMap">
+      	SELECT pnf.*,
+      	       nf.value AS nutrient_name,
+      	       nf.locale AS locale FROM products_nutrition_facts pnf
+      	JOIN nutrients_names nf ON nf.id = pnf.nutrient_name_id
+        WHERE pnf.product_id = #{productId}
+        AND nf.locale = #{locale}
+     </select>
+     
+     <select id="getProductNutritionFacts" resultMap="ProductNutritionFactResultMap">
+      	SELECT * FROM products_nutrition_facts
+        WHERE product_id = #{productId}
+     </select>
+     
+     
+     <select id="getProductNutritionFactByNutrientId" resultMap="ProductNutritionFactResultMap">
+      	SELECT * FROM products_nutrition_facts
+        WHERE product_id = #{productId}
+        AND nutrient_name_id = #{nutrientNameId}
+     </select>
+
+     <select id="getProductNutritionFactsHistory" resultMap="ProductNutritionFactChangeResultMap">
+        SELECT pnf.*,
+      	       nf.value AS nutrient_name,
+      	       nf.locale AS locale FROM versioning.products_nutrition_facts pnf
+      	JOIN LATERAL (SELECT * FROM versioning.nutrients_names nu WHERE nu.id = pnf.nutrient_name_id limit 1 ) nf ON true 
+        WHERE pnf.product_id = #{productId}
+        AND nf.locale = #{locale}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pnf.creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductNutritionFactsHistoryCount" resultType="Integer">
+    	SELECT count(*) FROM versioning.products_nutrition_facts pnf
+    	JOIN LATERAL (SELECT * FROM versioning.nutrients_names nu WHERE nu.id = pnf.nutrient_name_id limit 1 ) nf ON true 
+        WHERE pnf.product_id = #{productId}
+        AND nf.locale = #{locale}
+    </select>
+</mapper>

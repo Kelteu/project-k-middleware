@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProducersReportingsMapper">
+    <resultMap id="ProducerReportResultMap" type="com.kp.mw.db.dbos.ProducerReportDBO">
+        <id property="id" column="id"/>
+        <result property="producerId" column="producer_id"/>
+        <result property="reporter" column="reporter"/>
+        <result property="message" column="message"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="isResolved" column="is_resolved"/>
+        <result property="resolvedMessage" column="resolved_message"/>
+        <result property="resolvedBy" column="resolved_by"/>
+     </resultMap>
+
+     <select id="getReportsByProducerId" resultMap="ProducerReportResultMap">
+        SELECT * FROM producers_reportings
+        WHERE producer_id= #{producerId}
+     </select>
+     
+     <select id="getReportsByReporter" resultMap="ProducerReportResultMap">
+        SELECT * FROM producers_reportings
+        WHERE reporter= #{reporter}
+     </select>
+     
+     <select id="getReportsByResolver" resultMap="ProducerReportResultMap">
+        SELECT * FROM producers_reportings
+        WHERE resolved_by= #{resolver}
+     </select>
+     
+     <select id="getUnresolvedReports" resultMap="ProducerReportResultMap">
+        SELECT * FROM producers_reportings
+        WHERE is_resolved= FALSE
+     </select>
+     
+     <insert id="createProducerReport">
+        INSERT INTO producers_reportings (id, producer_id, reporter, message, creation_time, update_time)
+        VALUES (#{report.id}, #{report.producerId}, #{report.reporter}, #{report.message}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <update id="resolveProducerReport">
+     	UPDATE producers_reportings SET is_resolved = #{resolvedStatus}, resolved_message= #{resolvedMessage}, resolved_by = #{resolvedBy}, update_time = CURRENT_TIMESTAMP
+     	WHERE id = #{reportId}
+     </update>
+     
+</mapper>

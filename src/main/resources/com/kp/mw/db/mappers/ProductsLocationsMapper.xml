@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsLocationsMapper">
+	<resultMap id="ProductLocationResultMap" type="com.kp.mw.db.dbos.ProductLocationDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="storeId" column="store_id"/>
+        <result property="storeName" column="store_name"/>
+        <result property="aisle" column="aisle"/>
+        <result property="currency" column="currency"/>
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="basePrice" column="base_price"/>
+        <result property="quantity" column="quantity"/>
+        <result property="distance" column="distance"/>
+        <result property="fiscalRegion" column="fiscal_region"/>
+        <result property="isOnline" column="is_online"/> 
+        <result property="onlineLocation" column="online_location"/> 
+        <result property="coveredRegions" column="covered_regions"/>
+        <result property="action" column="action"/>
+        <result property="price100" column="price_100"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+    
+    <resultMap id="ProductLocationVersioningResultMap" type="com.kp.mw.db.dbos.ProductLocationVersioningDBO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="productId" column="product_id"/>
+        <result property="storeId" column="store_id"/>
+        <result property="storeName" column="store_name"/>
+        <result property="aisle" column="aisle"/>
+        <result property="currency" column="currency"/>
+        <result property="latitude" column="latitude"/>
+        <result property="longitude" column="longitude"/>
+        <result property="basePrice" column="base_price"/>
+        <result property="quantity" column="quantity"/>
+        <result property="distance" column="distance"/>
+        <result property="fiscalRegion" column="fiscal_region"/>
+        <result property="isOnline" column="is_online"/> 
+        <result property="onlineLocation" column="online_location"/> 
+        <result property="coveredRegions" column="covered_regions"/>
+        <result property="action" column="action"/>
+        <result property="price100" column="price_100"/>
+        <result property="commitId" column="commit_id"/>
+    </resultMap>
+    
+    <insert id="createProductLocation" parameterType="com.kp.mw.db.dbos.ProductLocationDBO">
+        INSERT INTO products_locations (id, username, creation_time, update_time, product_id, store_id, aisle, currency, latitude, longitude, base_price, quantity, fiscal_region, is_online,
+         online_location, covered_regions, price_100, commit_id)
+        VALUES (#{location.id}, #{location.username}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, #{location.productId}, #{location.storeId}, #{location.aisle}, #{location.currency}, #{location.latitude},
+         #{location.longitude}, #{location.basePrice}, #{location.quantity}, #{location.fiscalRegion}, #{location.isOnline}, #{location.onlineLocation}, #{location.coveredRegions},
+          #{location.price100}, #{location.commitId})
+    </insert>
+    
+    <select id="getProductLocationById" resultMap="ProductLocationResultMap">
+        SELECT pl.*,
+               NULL as distance
+        FROM products_locations pl
+        WHERE pl.id = #{locationId}
+    </select>
+    
+    <select id="getProductLocationByLink" resultMap="ProductLocationResultMap">
+        SELECT pl.*,
+               NULL as distance
+        FROM products_locations pl
+        WHERE pl.online_location = #{link}
+    </select>
+    
+    <select id="getOldestProductLocation" resultMap="ProductLocationResultMap">
+    	UPDATE products_locations
+		SET auto_reviewed = true
+		WHERE id = (select id from products_locations
+		where online_location is not null
+		and auto_reviewed = false
+		order by update_time asc
+		limit 1
+		<if test="offset != null">
+		offset #{offset}
+		</if>)
+		RETURNING *, NULL as distance;
+    </select>
+    
+    <update id="resetAutoReviewed">
+     	UPDATE products_locations
+     	SET auto_reviewed = false
+     </update>
+    
+    <select id="getProductLocationsIds" resultType="java.util.UUID">
+    	SELECT id FROM products_locations
+    	WHERE product_id = #{productId} 
+    </select>
+    
+     <update id="moveProductLocationsToOtherProduct">
+     	UPDATE products_locations
+     	SET product_id = #{targetProductId}
+     	WHERE product_id = #{sourceProductId}
+     </update>
+    
+    <select id="getProductLocations" resultMap="ProductLocationResultMap">
+        SELECT pl.*,
+               calculate_distance(pl.latitude, pl.longitude, #{currentLatitude}, #{currentLongitude}, 'K') as distance
+        FROM (SELECT pl.*, s.name AS store_name FROM products_locations pl
+        	  LEFT JOIN stores s ON s.id = pl.store_id 
+        	  WHERE pl.product_id = #{productId}
+        	  <if test="maxLatitude != null"> AND pl.latitude &lt;= #{maxLatitude}</if> 
+        	  <if test="minLatitude != null"> AND pl.latitude &gt;= #{minLatitude}</if>
+        	  <if test="maxLongitude != null"> AND pl.longitude &lt;= #{maxLongitude}</if> 
+        	  <if test="minLongitude != null"> AND pl.longitude &gt;= #{minLongitude}</if> 
+        	  <if test="sort != null">
+		      		ORDER BY ${sort}
+		       </if>
+               <if test="limit != null">LIMIT #{limit}</if>
+               <if test="offset != null">OFFSET #{offset}</if>) pl
+        <choose>
+       		<when test="sort != null">
+            	ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY pl.id</otherwise>
+       </choose>
+    </select>
+    
+    <select id="getProductLocationsCount" resultType="Integer">
+        SELECT count(*) FROM products_locations pl
+        WHERE pl.product_id = #{productId}
+        <if test="maxLatitude != null"> AND pl.latitude &lt;= #{maxLatitude}</if> 
+        <if test="minLatitude != null"> AND pl.latitude &gt;= #{minLatitude}</if>
+        <if test="maxLongitude != null"> AND pl.longitude &lt;= #{maxLongitude}</if> 
+        <if test="minLongitude != null"> AND pl.longitude &gt;= #{minLongitude}</if> 
+    </select>
+    
+    <select id="getOnlineProductLocations" resultMap="ProductLocationResultMap">
+          SELECT pl.*, s.name AS store_name FROM products_locations pl
+          LEFT JOIN stores s ON s.id = pl.store_id
+       	  WHERE pl.product_id = #{productId}
+       	  AND pl.is_online = true
+       	  <if test="region != null">
+            <bind name="pattern" value="'%' + region + '%'" />
+                AND  pl.covered_regions ILIKE #{pattern}
+          </if>
+          <if test="onlineLocation != null">
+            <bind name="pattern" value="'%' + region + '%'" />
+                AND  pl.online_location ILIKE #{pattern}
+          </if>
+       	  <if test="sort != null">
+	      		ORDER BY ${sort}
+	      </if>
+          <if test="limit != null">LIMIT #{limit}</if>
+          <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getOnlineProductLocationsCount" resultType="Integer">
+        SELECT count(*) FROM products_locations pl
+        WHERE pl.product_id = #{productId}
+        AND pl.is_online = true
+        <if test="region != null">
+            <bind name="pattern" value="'%' + region + '%'" />
+                AND  pl.covered_regions ILIKE #{pattern}
+        </if>
+        <if test="onlineLocation != null">
+            <bind name="pattern" value="'%' + region + '%'" />
+                AND  pl.online_location ILIKE #{pattern}
+          </if>
+    </select>
+    
+    <update id="updateProductLocation" parameterType="com.kp.mw.db.dbos.ProductLocationDBO">
+        UPDATE products_locations 
+        SET username = #{location.username}, update_time = CURRENT_TIMESTAMP, store_id = #{location.storeId}, aisle = #{location.aisle}, fiscal_region = #{location.fiscalRegion},
+         currency = #{location.currency}, base_price = #{location.basePrice}, quantity = #{location.quantity}, latitude = #{location.latitude}, longitude = #{location.longitude},
+         is_online = #{location.isOnline}, online_location = #{location.onlineLocation}, covered_regions = #{location.coveredRegions}, price_100 = #{location.price100},
+         commit_id = #{location.commitId}
+        WHERE id = #{location.id}
+    </update>
+    
+    <update id="updateSimilarProductLocations" parameterType="com.kp.mw.db.dbos.ProductLocationDBO">
+        UPDATE products_locations 
+        SET username = #{location.username}, update_time = CURRENT_TIMESTAMP, currency = #{location.currency}, base_price = #{location.basePrice},
+        price_100 = #{location.price100}, commit_id = #{location.commitId}
+        WHERE product_id = #{location.productId}
+        AND store_id IN (SELECT id FROM stores WHERE brand = #{storeBrand} AND country_code = #{storeCountry})
+        AND fiscal_region = #{location.fiscalRegion}
+        AND id != #{currentLocationId}
+    </update>
+
+    <delete id="deleteProductLocation">
+        DELETE FROM products_locations 
+        WHERE id = #{locationId}
+        OR (false AND 'xusername' = '${xusername}')
+        <if test="commitId != null">
+        	OR (false AND 'xcommitid' = '${commitId}')
+        </if>
+        <if test="commitId == null">
+        	OR (false AND 'xcommitid' = null)
+        </if>
+    </delete>
+    
+    <delete id="moveProductLocationToProduct">
+        UPDATE products_locations 
+        SET product_id = #{productId}, commit_id = #{commitId}, username = #{username}
+        WHERE id = #{locationId}
+    </delete>
+
+    <select id="getProductLocationsByProductAndStoreId" resultMap="ProductLocationResultMap">
+        SELECT pl.*,
+               NULL as distance
+        FROM products_locations pl
+        WHERE pl.store_id = #{storeId}
+        AND pl.product_id = #{productId}
+    </select>
+    
+    <select id="getProductLocationsByProductIdAndLink" resultMap="ProductLocationResultMap">
+        SELECT pl.*,
+               NULL as distance
+        FROM products_locations pl
+        WHERE pl.product_id = #{productId}
+        AND pl.online_location = #{link}
+        AND is_online = true;
+    </select>
+    
+    <select id="getProductLocationsHistory" resultMap="ProductLocationVersioningResultMap">
+        SELECT * 
+        FROM versioning.products_locations
+        WHERE id = #{locationId}
+        <choose>
+            <when test="sort != null">
+                  ORDER BY ${sort}
+            </when>
+            <otherwise>ORDER BY creation_time DESC</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+    </select>
+    
+    <select id="getProductLocationsHistoryCount" resultType="Integer">
+        SELECT count(*) FROM versioning.products_locations
+        WHERE id = #{locationId}
+    </select>
+    
+    <select id="getProductIdForLocationId" resultType="java.util.UUID">
+         SELECT product_id FROM products_locations
+		 WHERE id = #{locationId};
+    </select>
+    
+    <insert id="addChainProductsToStore">
+    	INSERT INTO products_locations(id, product_id, store_id, aisle, latitude, longitude, username, creation_time, update_time,
+    	 base_price, quantity, currency, fiscal_region, is_online, online_location, covered_regions, price_100, commit_id)
+        SELECT DISTINCT ON(product_id) gen_random_uuid() AS id,
+		product_id,
+		#{storeId} AS store_id,
+		null AS aisle,
+		#{latitude} AS latitude,
+		#{longitude} AS longitude,
+		#{username} AS username,
+		CURRENT_TIMESTAMP AS creation_time,
+		CURRENT_TIMESTAMP AS update_time,
+		base_price,
+		1 AS quantity,
+		currency,
+		fiscal_region,
+		false AS is_online,
+		null AS online_location,
+		null AS covered_regions,
+		price_100,
+		#{commitId} AS commit_id FROM products_locations
+		WHERE store_id IN (SELECT id FROM stores WHERE brand ILIKE #{brand} AND country_code = #{countryCode})
+		AND is_online = false;
+    </insert>
+    
+    <delete id="deleteProductLocationVersioningEntry">
+        DELETE FROM versioning.products_locations
+        WHERE id = #{locationId}
+        <if test="action != null">AND action = #{action}</if>
+    </delete>
+    
+     <update id="updateProductLocationVersioningEntries">
+   		 UPDATE versioning.products_locations
+   		 SET id = #{newLocationId}
+   		 WHERE id = #{locationId}
+    </update>
+    
+    
+    <select id="getMultipliedProductLocations" resultMap="ProductLocationResultMap">
+    	set statement_timeout=0;
+        select * from (
+		select product_id, store_id, COUNT(*) AS count
+		from products_locations
+		where store_id is not null
+		group by product_id, store_id)
+		where count > 1
+		limit 5000;
+    </select>
+    
+
+</mapper>

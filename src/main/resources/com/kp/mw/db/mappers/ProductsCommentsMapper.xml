@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProductsCommentsMapper">
+    <resultMap id="ProductCommentMap" type="com.kp.mw.db.dbos.ProductCommentDBO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="productId" column="product_id"/>
+        <result property="message" column="message"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="parentId" column="parent_id"/>
+        <!--One-to-many, recursive configuration-->
+  		<collection property="replies" ofType="com.kp.mw.db.dbos.ProductCommentDBO" column="id" select="recursionReplies"/>
+     </resultMap>
+     
+     <select id="recursionReplies" resultMap="ProductCommentMap">
+     	SELECT * FROM comments.for_products c
+     	WHERE c.parent_id = #{id}
+	</select>
+     
+     <select id="getProductComment" resultMap="ProductCommentMap">
+     	SELECT * FROM comments.for_products c
+     	WHERE c.id = #{id}
+     </select>
+     
+     <insert id="createProductComment">
+        INSERT INTO comments.for_products (id, user_id, username, product_id, message, parent_id, creation_time, update_time)
+        VALUES (#{comment.id}, #{comment.userId}, #{comment.username}, #{comment.productId}, #{comment.message}, #{comment.parentId}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <insert id="updateProductComment">
+     	UPDATE comments.for_products
+        SET message = #{comment.message}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{comment.id}
+        AND user_id = #{comment.userId}
+     </insert>
+     
+     <delete id="removeProductComment">
+        DELETE FROM comments.for_products
+        WHERE id = #{id}
+        AND user_id = #{userId}
+     </delete>
+     
+     <select id="getProductComments" resultMap="ProductCommentMap">
+        SELECT c.* FROM comments.for_products c
+        WHERE c.product_id = #{productId}
+        AND c.parent_id IS NULL
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time DESC NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getProductCommentsCount" resultType="Integer">
+        SELECT count(*) FROM comments.for_products c
+       	WHERE c.product_id = #{productId}
+       	AND c.parent_id IS NULL
+     </select>
+     
+     <select id="getProductCommentsTreeCount" resultType="Integer">
+        SELECT count(*) FROM comments.for_products c
+       	WHERE c.product_id = #{productId}
+     </select>
+     
+     <select id="getNodeDepth" resultType="Integer">
+     	WITH RECURSIVE descendants(id, parent_id, depth) AS (
+		    SELECT id, parent_id, 0 AS depth
+		    FROM comments.for_products
+		    WHERE id = #{id}
+			UNION
+		    SELECT p.id, p.parent_id, d.depth+ 1
+		    FROM comments.for_products p
+		    INNER JOIN descendants d
+		    ON p.id = d.parent_id
+		)
+		SELECT max(depth)
+		FROM descendants d;
+     </select>
+
+     <delete id="removeUserProductsComments">
+        DELETE FROM comments.for_products
+        WHERE user_id = #{userId}
+     </delete>
+     
+     <update id="removeUserProductsCommentsDependencies">
+     	UPDATE comments.for_products
+     	SET parent_id = NULL
+     	WHERE parent_id IN (SELECT id FROM comments.for_products WHERE user_id = #{userId})
+     </update>
+
+</mapper>

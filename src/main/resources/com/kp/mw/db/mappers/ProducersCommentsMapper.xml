@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.ProducersCommentsMapper">
+    <resultMap id="producerCommentMap" type="com.kp.mw.db.dbos.ProducerCommentDBO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="producerId" column="producer_id"/>
+        <result property="message" column="message"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="parentId" column="parent_id"/>
+        <!--One-to-many, recursive configuration-->
+  		<collection property="replies" ofType="com.kp.mw.db.dbos.ProducerCommentDBO" column="id" select="recursionReplies"/>
+     </resultMap>
+     
+     <select id="recursionReplies" resultMap="producerCommentMap">
+     	SELECT * FROM comments.for_producers c
+     	WHERE c.parent_id = #{id}
+	</select>
+     
+     <select id="getProducerComment" resultMap="producerCommentMap">
+     	SELECT * FROM comments.for_producers c
+     	WHERE c.id = #{id}
+     </select>
+     
+     <insert id="createProducerComment">
+        INSERT INTO comments.for_producers (id, user_id, username, producer_id, message, parent_id, creation_time, update_time)
+        VALUES (#{comment.id}, #{comment.userId}, #{comment.username}, #{comment.producerId}, #{comment.message}, #{comment.parentId}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+     </insert>
+     
+     <insert id="updateProducerComment">
+     	UPDATE comments.for_producers
+        SET message = #{comment.message}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{comment.id}
+        AND user_id = #{comment.userId}
+     </insert>
+     
+     <delete id="removeProducerComment">
+        DELETE FROM comments.for_producers c
+        WHERE c.id = #{id}
+        AND user_id = #{userId}
+     </delete>
+     
+      <select id="getProducerComments" resultMap="producerCommentMap">
+        SELECT c.* FROM comments.for_producers c
+        WHERE c.producer_id = #{producerId}
+        AND c.parent_id IS NULL
+        <choose>
+            <when test="sort != null">
+                ORDER BY ${sort} NULLS LAST
+            </when>
+            <otherwise>ORDER BY creation_time DESC NULLS LAST</otherwise>
+        </choose>
+        <if test="limit != null">LIMIT #{limit}</if>
+        <if test="offset != null">OFFSET #{offset}</if>
+     </select>
+     
+     <select id="getProducerCommentsCount" resultType="Integer">
+        SELECT count(*) FROM comments.for_producers c
+       	WHERE c.producer_id = #{producerId}
+       	AND c.parent_id IS NULL
+     </select>
+     
+     <select id="getProducerCommentsTreeCount" resultType="Integer">
+        SELECT count(*) FROM comments.for_producers c
+       	WHERE c.producer_id = #{producerId}
+     </select>
+     
+     <select id="getNodeDepth" resultType="Integer">
+     	WITH RECURSIVE descendants(id, parent_id, depth) AS (
+		    SELECT id, parent_id, 0 AS depth
+		    FROM comments.for_producers
+		    WHERE id = #{id}
+			UNION
+		    SELECT p.id, p.parent_id, d.depth+ 1
+		    FROM comments.for_producers p
+		    INNER JOIN descendants d
+		    ON p.id = d.parent_id
+		)
+		SELECT max(depth)
+		FROM descendants d;
+     </select>
+     
+     <delete id="removeUserProducersComments">
+        DELETE FROM comments.for_producers
+        WHERE user_id = #{userId}
+     </delete>
+     
+     <update id="removeUserProducersCommentsDependencies">
+     	UPDATE comments.for_producers
+     	SET parent_id = NULL
+     	WHERE parent_id IN (SELECT id FROM comments.for_producers WHERE user_id = #{userId})
+     </update>
+     
+</mapper>

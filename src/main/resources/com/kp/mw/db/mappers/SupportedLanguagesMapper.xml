@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kp.mw.db.mappers.SupportedLanguagesMapper">
+    <resultMap id="LanguageResultMap" type="com.kp.mw.dtos.LanguageDTO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="iso" column="iso"/>
+        <result property="direction" column="direction"/>
+        <result property="isTranslated" column="is_translated"/>
+        <result property="englishName" column="postgres_name"/>
+        <result property="autoTranslate" column="auto_translate"/>
+        <result property="deploymentTime" column="deployment_time"/>
+     </resultMap>
+     
+     <update id="updateLanguage">
+     	UPDATE supported_languages
+     	SET is_translated = #{isTranslated}, deployment_time = CURRENT_TIMESTAMP
+     	WHERE iso = #{locale}
+     </update>
+     
+     <select id="getAutoTranslatedLanguages" resultType="String">
+        SELECT iso FROM supported_languages
+        WHERE name != 'Default'
+        AND auto_translate = true;
+     </select>
+     
+     <select id="getAllIsoLanguages" resultType="String">
+        SELECT iso FROM supported_languages
+     </select>
+
+      <select id="getPublicLanguages" resultMap="LanguageResultMap">
+        SELECT * FROM supported_languages
+        WHERE name != 'Default';
+     </select>
+     
+     <select id="getPublicLanguageInCollection" resultMap="LanguageResultMap">
+        SELECT * FROM supported_languages
+        WHERE iso IN <foreach item="item" index="index" collection="isos"
+	        open="(" separator="," close=")" nullable="true">
+	          #{item}
+	    	</foreach>
+     </select>
+     
+      <select id="getLocaleChangesSinceLastDeploy" resultType="Integer">
+        SELECT count(*) FROM translations.translations 
+        WHERE locale = #{locale} 
+        AND update_time > #{lastDeployTime};
+     </select>
+</mapper>
